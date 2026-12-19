@@ -344,6 +344,7 @@ if (section('http: fixture server end-to-end')) {
     T::eq($r->status, 200, 'repo: 200 (got ' . $r->status . ' ' . substr(strip_tags($r->body), 0, 200) . ')');
     T::contains($r->body, 'Example Test Repo', 'repo: repo name rendered');
     T::contains($r->body, 'value="popular" selected', 'repo: default sort popular selected');
+    T::notContains($r->body, 'refresh=1', 'repo: no manual refresh link');
     T::contains($r->body, 'fdroidrepos://127.0.0.1:8787/fakerepo?fingerprint=AABBCC', 'repo: F-Droid client deep link');
     T::contains($r->body, '/import/fixture', 'repo: quick import link displayed');
     T::contains($r->body, 'https://example.org/fixture', 'repo: official website link');
@@ -469,6 +470,7 @@ if (section('http: fixture server end-to-end')) {
     $r = $get('/source', ['repo' => 'unreachable'], ['accept' => 'text/html']);
     T::ok(in_array($r->status, [502], true), 'repo unreachable: 502 (got ' . $r->status . ')');
     T::contains($r->body, 'error-page', 'repo unreachable: error page rendered');
+    T::notContains($r->body, '强制刷新重试', 'repo unreachable: no force refresh retry button');
     // 404 unknown path
     $r = $get('/definitely-not-here', [], ['accept' => 'text/html']);
     T::eq($r->status, 404, 'unknown path: 404');

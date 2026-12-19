@@ -85,7 +85,7 @@ ob_start();
       <div class="repo-eyebrow">
         <span class="badge badge-official"><?= $e($repoBadge !== '' ? $repoBadge : $t('官方源')) ?></span>
         <?php if ($from_cache): ?>
-          <span class="badge badge-cache" title="<?= $e($t('本次直接读取本地缓存；加 &refresh=1 可强制刷新')) ?>"><?= $e($t('缓存')) ?></span>
+          <span class="badge badge-cache" title="<?= $e($t('本次直接读取本地缓存')) ?>"><?= $e($t('缓存')) ?></span>
         <?php else: ?>
           <span class="badge badge-fresh"><?= $e($t('已更新')) ?></span>
         <?php endif; ?>
@@ -113,7 +113,6 @@ ob_start();
           <a class="btn btn-ghost" href="<?= $e($repoWebsite) ?>" rel="noopener" target="_blank"><?= $e($t('官方网站')) ?></a>
         <?php endif; ?>
         <a class="btn btn-ghost btn-small" href="<?= $e($apiUrl) ?>"><?= $e($t('JSON')) ?></a>
-        <a class="btn btn-ghost btn-small" href="<?= $e($buildUrl(['refresh' => '1'])) ?>" title="<?= $e($t('重新从源下载索引并校验 sha256')) ?>"><?= $e($t('刷新')) ?></a>
       </div>
       <?php if ($importUrl !== ''): ?>
         <div class="quick-import">

@@ -372,7 +372,7 @@ final class RepoFetcher
             throw new AppException(
                 '索引校验失败：index-v2.json 的 sha256 与 entry.json 不一致',
                 502,
-                '预期 ' . $expectedSha . '，实际 ' . $sha . '。可能是镜像同步到一半，请稍后重试或刷新。',
+                '预期 ' . $expectedSha . '，实际 ' . $sha . '。可能是镜像同步到一半，请稍后重试。',
             );
         }
         $indexUrl = array_key_first(array_filter($candidates, static fn($b) => $b === $usedBase)) ?? ($usedBase . '/index-v2.json');

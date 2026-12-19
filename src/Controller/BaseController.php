@@ -38,14 +38,13 @@ abstract class BaseController
     }
 
     /**
-     * 从配置中解析源（带缓存、强制刷新）；空标识使用默认源，未配置的源抛 400。
+     * 从配置中解析源（缓存优先，禁止网页端强制刷新）；空标识使用默认源，未配置的源抛 400。
      *
      * @return array{info:RepoInfo, ref:IndexRef, from_cache:bool, stale?:bool, sync_state?:string, repo:array<string,mixed>}
      */
     protected function requireRepo(?string $routeRepo = null): array
     {
-        $force = (string) ($this->req->query('refresh') ?? '') === '1';
-        return $this->app->resolveRepo($this->repoIdentifier($routeRepo), $force);
+        return $this->app->resolveRepo($this->repoIdentifier($routeRepo));
     }
 
     /**

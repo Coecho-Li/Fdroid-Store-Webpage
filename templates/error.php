@@ -22,10 +22,6 @@ ob_start();
   <?php endif; ?>
   <div class="error-actions">
     <a class="btn btn-primary" href="<?= $e($p) ?>/"><?= $e($t('返回首页')) ?></a>
-    <?php if ($queryRepoLabel !== null): ?>
-      <?php $retryHref = $queryRepoKey !== null ? $p . '/source/' . rawurlencode($queryRepoKey) . '?refresh=1' : $p . '/source?' . http_build_query(['url' => $queryRepoUrl, 'refresh' => '1']); ?>
-      <a class="btn" href="<?= $e($retryHref) ?>"><?= $e($t('强制刷新重试')) ?></a>
-    <?php endif; ?>
   </div>
 </section>
 <?php if (!empty($recent)): ?>

@@ -30,7 +30,7 @@ return [
     'default_repo' => 'tuna',
     // 列表默认排序：popular（热门估算）/ updated / added / name / version / size / size_asc / relevance
     'default_sort' => 'popular',
-    // 索引缓存默认有效期（秒）；过期后仅在客户端/接口带 refresh 时强制刷新，过期但仍可用
+    // 索引缓存默认有效期（秒）；过期后下次访问自动尝试更新，网页端不提供手动强制刷新
     'index_ttl' => 21600,
     // 单个 HTTP 请求超时（秒）
     'http_timeout' => 20,
@@ -40,8 +40,6 @@ return [
     'allow_remote_fetch' => true,
     // 并发下载数（curl_multi）
     'http_concurrency' => 4,
-    // 是否允许通过 ?refresh=1 强制刷新
-    'allow_force_refresh' => true,
     // 客户端 User-Agent
     'user_agent' => 'FdroidStoreWeb/1.0 (+https://github.com/)',
     // 可选存储后端：file | sqlite | mysql | pgsql

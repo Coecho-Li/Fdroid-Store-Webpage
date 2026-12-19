@@ -17,7 +17,7 @@ use FdroidWeb\Repo\RepoInfo;
  * 端点说明：
  *  GET /api/meta                                  应用/语言/存储信息
  *  GET /api/discover?url=                          探测源（是否具备 index-v2.json / entry.json）
- *  GET /api/repo?url=&refresh=1                    源信息 + facet 统计
+ *  GET /api/repo?url=                             源信息 + facet 统计
  *  GET /api/packages?url=&q=&category=&anti=&anti_mode=&license=&sort=&page=&per_page=
  *  GET /api/package?url=&id=                       包详情（元数据、版本、权限、签名者、链接、抗特性、截图）
  *  GET /api/search?url=&q=&limit=8                 搜索建议

@@ -28,7 +28,7 @@ F-Droid 源地址后，自动读取该源的 `entry.json` / `index-v2.json`，�
 
 常用查询参数：`q`、`category`、`anti`（可重复）、`anti_mode=any|all|none|clean`、
 `license`、`sort=relevance|name|updated|added|version|size|size_asc`、`page`、`per_page`、
-`refresh=1`、`lang=<界面语言>`。其中 `anti_mode=clean` 只显示没有任何抗特性的应用。
+`lang=<界面语言>`。其中 `anti_mode=clean` 只显示没有任何抗特性的应用。
 
 ## 环境要求
 
@@ -72,7 +72,8 @@ php -S 127.0.0.1:8080 -t public public/index.php
 `fdroidrepos://` 快速导入链接；页面上同时提供“快速导入到 F-Droid”和复制导入链接按钮。
 
 首次访问会下载对应源的 `entry.json` 与 `index-v2.json` 到 `storage/repos/<slug>/`
-并校验 SHA-256；之后从本地缓存读取。缓存过期后仍可离线展示，带 `?refresh=1` 会强制刷新。
+并校验 SHA-256；之后从本地缓存读取。缓存过期后下次访问会自动尝试更新，失败时继续展示旧缓存。
+出于安全考虑，网页端不提供手动强制刷新入口，`?refresh=1` 不会触发强制刷新。
 兼容形式 `?url=<配置内的源地址>` 也可以定位到同一个已配置源，但不在配置中的地址会被拒绝（400）。
 
 > 站点页面路由使用 `/source` 与 `/source/app`，**不占用 `/repo/` 路径**，避免与

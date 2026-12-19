@@ -125,9 +125,6 @@ msgstr "分页"
 msgid "切换"
 msgstr "切换"
 
-msgid "刷新"
-msgstr "刷新"
-
 msgid "包含所选"
 msgstr "包含所选"
 
@@ -202,9 +199,6 @@ msgstr "应用描述"
 
 msgid "应用数"
 msgstr "应用数"
-
-msgid "强制刷新重试"
-msgstr "强制刷新重试"
 
 msgid "当前处于“没有任何抗特性”模式：只显示不含任何抗特性的应用。"
 msgstr "当前处于“没有任何抗特性”模式：只显示不含任何抗特性的应用。"
@@ -305,8 +299,8 @@ msgstr "未配置 F-Droid 源"
 msgid "未配置的源地址"
 msgstr "未配置的源地址"
 
-msgid "本次直接读取本地缓存；加 &refresh=1 可强制刷新"
-msgstr "本次直接读取本地缓存；加 &refresh=1 可强制刷新"
+msgid "本次直接读取本地缓存"
+msgstr "本次直接读取本地缓存"
 
 msgid "权限与签名信息"
 msgstr "权限与签名信息"
@@ -451,9 +445,6 @@ msgstr "退出该模式"
 
 msgid "选择源"
 msgstr "选择源"
-
-msgid "重新从源下载索引并校验 sha256"
-msgstr "重新从源下载索引并校验 sha256"
 
 msgid "重置"
 msgstr "重置"

@@ -175,7 +175,7 @@ final class App
      *
      * @return array{info:RepoInfo, ref:IndexRef, from_cache:bool, repo:array<string,mixed>}
      */
-    public function resolveRepo(string $identifier = '', bool $force = false): array
+    public function resolveRepo(string $identifier = ''): array
     {
         if ($this->repos === []) {
             throw new AppException('未配置 F-Droid 源', 503, '请在 config/config.php 的 repos 中添加至少一个源地址');
@@ -187,7 +187,7 @@ final class App
         $res = $this->fetcher->fetch(
             $repo['url'],
             (int) $this->config->get('index_ttl', 21600),
-            $force && (bool) $this->config->get('allow_force_refresh', true),
+            false,
         );
         $this->currentRef = $res['ref'];
         return $res + ['repo' => $repo];
