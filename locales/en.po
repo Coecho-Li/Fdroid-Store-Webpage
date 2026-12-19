@@ -158,8 +158,11 @@ msgstr "名称"
 msgid "名称、包名、摘要、描述…"
 msgstr "名称、包名、摘要、描述…"
 
-msgid "在 Web 上查看"
-msgstr "在 Web 上查看"
+msgid "在 F-Droid 中打开"
+msgstr "在 F-Droid 中打开"
+
+msgid "在 F-Droid 客户端中查看此应用"
+msgstr "在 F-Droid 客户端中查看此应用"
 
 msgid "复制包名"
 msgstr "复制包名"

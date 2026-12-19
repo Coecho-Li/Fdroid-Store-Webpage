@@ -352,7 +352,6 @@ final class PageController extends BaseController
             'latest' => $latest,
             'versions' => $vlist,
             'preferredSigner' => is_string($meta['preferredSigner'] ?? null) ? $meta['preferredSigner'] : null,
-            'webUrl' => $this->webAppUrl($info, $pkgId),
             'apkBase' => $info->indexBase ?? $info->address,
             'sourceUrl' => $info->sourceUrl,
         ];
@@ -456,19 +455,6 @@ final class PageController extends BaseController
             return null;
         }
         return $url;
-    }
-
-    private function webAppUrl(RepoInfo $info, string $pkgId): ?string
-    {
-        if ($info->webBaseUrl === null || $info->webBaseUrl === '') {
-            return null;
-        }
-        $base = rtrim($info->webBaseUrl, '/');
-        // webBaseUrl 通常已包含 /packages，也可能是站点根
-        if (preg_match('#/packages$#', $base)) {
-            return $base . '/' . rawurlencode($pkgId) . '/';
-        }
-        return $base . '/packages/' . rawurlencode($pkgId) . '/';
     }
 
     /**

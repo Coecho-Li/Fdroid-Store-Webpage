@@ -445,6 +445,10 @@ if (section('http: fixture server end-to-end')) {
     T::contains($r->body, '支持 <strong>Markdown</strong> 与 <b>粗体</b> 的笔记应用。', 'app zh: localized description with markdown bold + whitelisted tag');
     T::contains($r->body, 'v2.0.0', 'app: latest version shown');
     T::contains($r->body, '下载 APK', 'app zh: download button translated');
+    T::contains($r->body, 'market://details?id=org.example.notes', 'app: F-Droid package deep link present');
+    T::notContains($r->body, '在 Web 上查看', 'app: broken web link removed');
+    // F-Droid 按钮必须在下载按钮左侧
+    T::ok(strpos($r->body, 'market://details?id=org.example.notes') < strpos($r->body, '下载 APK'), 'app: F-Droid button before download button');
     T::contains($r->body, $fixtureBase . '/org.example.notes_20000.apk', 'app: APK link');
     T::contains($r->body, 'android.permission.WRITE_EXTERNAL_STORAGE', 'app: permissions listed');
     T::contains($r->body, '测试版', 'app zh: release channel localized');

@@ -95,8 +95,12 @@ ob_start();
           <a class="chip chip-cat" href="<?= $e($sourcePath . '?' . http_build_query(['category' => $c['key']])) ?>"><?= $e($c['name']) ?></a>
         <?php endforeach; ?>
       </div>
-      <?php if ($latest !== null && ($apk = $apkHref($latest['apkName'])) !== null): ?>
-        <div class="app-download">
+      <div class="app-download">
+        <a class="btn" href="market://details?id=<?= $e(rawurlencode((string) $app['id'])) ?>" rel="nofollow noopener" title="<?= $e($t('在 F-Droid 客户端中查看此应用')) ?>">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2zm0 2v16h10V4H7zm5 13a1 1 0 110 2 1 1 0 010-2z"/></svg>
+          <?= $e($t('在 F-Droid 中打开')) ?>
+        </a>
+        <?php if ($latest !== null && ($apk = $apkHref($latest['apkName'])) !== null): ?>
           <a class="btn btn-primary" href="<?= $e($apk) ?>" rel="nofollow noopener" download>
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4L11 13.2V3zM4 19h16v2H4v-2z"/></svg>
             <?= $e($t('下载 APK')) ?> · <?= $e(\FdroidWeb\Core\Filesystem::humanSize((int) ($latest['size'] ?? 0))) ?>
@@ -104,11 +108,8 @@ ob_start();
           <?php if (!empty($latest['sha256'])): ?>
             <span class="hash" title="<?= $e($t('APK SHA-256')) ?>">SHA-256 <code><?= $e($latest['sha256']) ?></code></span>
           <?php endif; ?>
-          <?php if (!empty($app['webUrl'])): ?>
-            <a class="btn btn-small btn-ghost" href="<?= $e($app['webUrl']) ?>" rel="nofollow noopener"><?= $e($t('在 Web 上查看')) ?></a>
-          <?php endif; ?>
-        </div>
-      <?php endif; ?>
+        <?php endif; ?>
+      </div>
     </div>
   </header>
 
@@ -251,9 +252,6 @@ ob_start();
             <?php foreach ($links as $l): ?>
               <li><a href="<?= $e($l['url']) ?>" rel="nofollow noopener" target="_blank"><?= $e($l['label']) ?></a></li>
             <?php endforeach; ?>
-            <?php if (!empty($app['webUrl'])): ?>
-              <li><a href="<?= $e($app['webUrl']) ?>" rel="nofollow noopener" target="_blank">F-Droid Web</a></li>
-            <?php endif; ?>
           </ul>
         </section>
       <?php endif; ?>
