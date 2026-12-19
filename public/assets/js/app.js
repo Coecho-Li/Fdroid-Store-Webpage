@@ -16,10 +16,6 @@
       .catch(function () { return null; });
   }
 
-  function mediaUrl(remote, label) {
-    return base + '/media?src=' + encodeURIComponent(remote) + '&fallback=1&label=' + encodeURIComponent(label || '?');
-  }
-
   // ---- 搜索建议 ----
   var input = document.querySelector('input[data-suggest]');
   var list = document.getElementById('suggest-list');
@@ -56,7 +52,7 @@
       var img = document.createElement('img');
       img.alt = '';
       img.width = 32; img.height = 32;
-      img.src = it.icon ? mediaUrl(it.icon, it.name) : base + '/assets/img/app-placeholder.svg';
+      img.src = it.icon ? it.icon : base + '/assets/img/app-placeholder.svg';
       var text = document.createElement('span');
       var name = document.createElement('span');
       name.className = 's-name'; name.textContent = it.name;

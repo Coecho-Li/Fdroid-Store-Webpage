@@ -61,9 +61,7 @@ $repoIndexBase = (string) ($info->indexBase ?? '');
 $repoIconRemote = $repoIconName !== ''
     ? (preg_match('#^https?://#i', $repoIconName) ? $repoIconName : ($repoIndexBase !== '' ? $repoIndexBase . '/' . ltrim($repoIconName, '/') : ''))
     : '';
-$repoIconHref = $repoIconRemote !== ''
-    ? $p . '/media?' . http_build_query(['src' => $repoIconRemote, 'fallback' => '1', 'label' => $repo_name])
-    : '';
+$repoIconHref = $repoIconRemote;
 $fdroidUrl = (string) ($fdroid_url ?? '');
 $importUrl = (string) ($import_url ?? '');
 $repoBadge = trim((string) ($facts['badge'] ?? ''));

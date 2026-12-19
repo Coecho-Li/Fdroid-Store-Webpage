@@ -18,9 +18,7 @@ $repoKey = isset($repo_key) && $repo_key !== '' ? (string) $repo_key : null;
 $detailHref = $repoKey !== null
     ? $p . '/source/' . rawurlencode($repoKey) . '/app/' . rawurlencode((string) $item['id'])
     : $p . '/source/app?' . http_build_query(['url' => (string) ($url ?? ''), 'id' => (string) $item['id']]);
-$iconHref = $iconRemote !== null
-    ? $p . '/media?' . http_build_query(['src' => $iconRemote, 'fallback' => '1', 'label' => (string) $item['name']])
-    : $p . '/assets/img/app-placeholder.svg';
+$iconHref = $iconRemote ?? ($p . '/assets/img/app-placeholder.svg');
 $anti = [];
 foreach (($item['antiFeatures'] ?? []) as $af) {
     $anti[] = $info->antiFeatureName((string) $af, $preferred ?? $app->i18n->androidTags());

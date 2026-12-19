@@ -352,12 +352,13 @@ if (section('http: fixture server end-to-end')) {
     T::contains($r->body, '/import/fixture', 'repo: quick import link displayed');
     T::contains($r->body, 'https://example.org/fixture', 'repo: official website link');
     T::contains($r->body, 'class="repo-showcase panel"', 'repo: showcase hero rendered');
-    T::contains($r->body, 'fallback=1', 'repo: media fallback query present');
+    T::notContains($r->body, '/media?', 'repo: no media proxy links');
     T::notContains($r->body, '&amp;amp;', 'repo: no double-escaped query strings');
     T::contains($r->body, 'Example Notes', 'repo: app name rendered');
     T::contains($r->body, '共 5 个应用', 'repo: count rendered');
     T::contains($r->body, 'org.example.notes', 'repo: app id rendered');
-    T::contains($r->body, '/media?src=' . rawurlencode($fixtureBase . '/org.example.notes/en-US/icon.png'), 'repo: icon proxied through /media');
+    T::contains($r->body, $fixtureBase . '/org.example.notes/en-US/icon.png', 'repo: icon points directly to source URL');
+    T::notContains($r->body, '/media?src=', 'repo: no media proxy URLs in page');
     T::ok(is_file($tmpRoot . '/app-data/repos/' . RepoFetcher::slugFor($fixtureBase) . '/index.json'), 'repo: index cached on disk');
     // 单源时顶栏隐藏源下拉菜单
     $singleCfg = new Config(array_replace(Config::fromFile(dirname(__DIR__) . '/config/config.php')->all(), [
@@ -569,27 +570,9 @@ if (section('http: fixture server end-to-end')) {
     [$st, $d] = $post('DELETE', '/api/favorites', ['owner' => 'tester', 'package' => 'org.example.notes']);
     T::eq($d['items'], [], 'favorites remove: empty again');
 
-    // ---------------- media proxy ----------------
-    $r = $get('/media', ['src' => 'http://127.0.0.1:1/none.png', 'fallback' => '1', 'label' => 'Notes']);
-    T::eq($r->status, 200, 'media fallback: 200');
-    T::contains($r->body, '<svg', 'media fallback: svg');
-    T::contains($r->headers['Content-Type'] ?? '', 'image/svg+xml', 'media fallback: svg mime');
-    $r = $get('/media', ['src' => 'http://127.0.0.1:1/none.png']);
-    T::eq($r->status, 404, 'media missing no fallback: 404');
-    $r = $get('/media', ['src' => 'file:///etc/passwd', 'fallback' => '1']);
-    T::contains($r->body, '<svg', 'media invalid scheme: fallback svg');
-    $r = $get('/media', ['src' => $fixtureBase . '/org.example.notes/en-US/icon.png', 'fallback' => '1', 'label' => 'Example Notes']);
-    T::eq($r->status, 200, 'media icon missing: fallback 200');
-    T::contains($r->body, '<svg', 'media icon missing: fallback svg');
-    // 用 fixture 服务器提供的 PNG 测试真实抓取 + 魔数检测
-    file_put_contents($docroot . '/pixel.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='));
-    $r = $get('/media', ['src' => 'http://127.0.0.1:8787/pixel.png']);
-    T::eq($r->status, 200, 'media proxy: fetched 200');
-    T::eq($r->headers['Content-Type'] ?? '', 'image/png', 'media proxy: real mime');
-    $r = $get('/media', ['src' => 'http://127.0.0.1:8787/entry.json']);
-    T::eq($r->status, 404, 'media proxy: non-image rejected');
-    $r = $get('/media', ['src' => 'http://127.0.0.1:8787/pixel.png?x=1']);
-    T::eq($r->status, 200, 'media proxy: URL with query (cache key)');
+    // ---------------- media proxy removed ----------------
+    $r = $get('/media', ['src' => $fixtureBase . '/org.example.notes/en-US/icon.png']);
+    T::eq($r->status, 404, 'media proxy endpoint disabled: 404');
 }
 
 // ---------------------------------------------------------------- fixture server: sha mismatch

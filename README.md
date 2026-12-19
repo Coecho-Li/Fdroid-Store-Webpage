@@ -22,7 +22,6 @@ F-Droid 源地址后，自动读取该源的 `entry.json` / `index-v2.json`，�
 | 搜索 | `/source/<源 ID>?q=<关键词>`（`/search` 兼容） | 站内搜索 |
 | 自动补全 | `/api/suggest?repo=<源 ID>&q=<前缀>` | 输入框建议 |
 | JSON API | `/api/repo`、`/api/packages`、`/api/package`、`/api/meta` 等 | 只读 JSON 接口 |
-| 媒体代理 | `/media?src=<图片 URL>` | 仅缓存嗅探为图片的响应，失败可回退占位 SVG |
 | OpenSearch | `/opensearch.xml` | 浏览器搜索插件 |
 | 健康检查 | `/healthz` | 运行状态 |
 
@@ -146,7 +145,7 @@ sudo systemctl restart php8.5-fpm
 路径冲突。
 
 需要写权限的目录只有 `storage/`（索引缓存、`repo.json`、`packages.idx.json`、
-媒体缓存与编译后的 `.mo`）。无需启动 MySQL、Redis 或容器。
+编译后的 `.mo`）。图标/截图由浏览器直接加载源站 URL，服务端不代理媒体，避免攻击者借本机 IP 刷源站。无需启动 MySQL、Redis 或容器。
 
 ## 配置
 
@@ -210,7 +209,7 @@ php tests/run.php http            # 只跑名称包含 http 的测试段
 
 - i18n：`.po` 解析、`.mo` 生成（用 `msgunfmt` 与 Python `gettext` 实际加载验证）、语言协商与复数规则
 - 索引：fixture 仓库构建、搜索、筛选、反特性并集、分页、facet、本地化回退
-- HTTP：配置源（`repo` ID 与默认源）、fixture 静态服务器 + 应用 Kernel 端到端渲染、中文界面、API、收藏夹持久化、媒体代理
+- HTTP：配置源（`repo` ID 与默认源）、fixture 静态服务器 + 应用 Kernel 端到端渲染、中文界面、API、收藏夹持久化
 - 完整性校验：`entry.json` SHA-256 不一致时返回 502 且不写入损坏缓存
 - 离线模式：已缓存源可离线浏览，未缓存源返回 503
 - 真实索引（若存在 `/tmp/opencode/tuna_index-v2.json`）：5152 个包完整目录构建、

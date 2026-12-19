@@ -50,11 +50,11 @@ final class App
             (int) $config->get('max_index_bytes'),
             (bool) $config->get('allow_remote_fetch', true),
         );
-        // 媒体代理只允许抓取已配置源的域名，独立于网页端索引抓取开关
+        // 页面图片直接引用源站 URL，服务端不再代理抓取媒体（避免被恶意刷请求拖累源站）
         $this->media = new MediaCache(
             $this->dataDir . '/media',
             max(5, min(30, (int) $config->get('http_timeout', 20))),
-            true,
+            false,
             8 * 1024 * 1024,
             (string) $config->get('user_agent'),
             $this->mediaAllowedHosts(),

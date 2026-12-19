@@ -71,7 +71,7 @@ abstract class BaseController
                 ? $iconName
                 : ($base !== '' ? $base . '/' . ltrim($iconName, '/') : '');
             if ($remote !== '') {
-                $iconUrl = '/media?' . http_build_query(['src' => $remote, 'fallback' => '1', 'label' => $name]);
+                $iconUrl = $remote;
             }
         }
         $state = (string) ($resolved['sync_state'] ?? 'ok');

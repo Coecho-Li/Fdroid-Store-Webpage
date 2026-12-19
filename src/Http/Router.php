@@ -24,7 +24,6 @@ use FdroidWeb\Repo\RepoFetcher;
  *   GET  /api/search?url=&q=            搜索建议（JSON，供输入框自动补全）
  *   GET  /api/suggest?url=&q=           同上（别名）
  *   GET  /api/discover?url=             仅探测/校验源地址（不下载完整索引）
- *   GET  /media?src=<url>               图标/截图缓存代理
  *   GET  /opensearch.xml                浏览器搜索插件（OpenSearch）
  *   GET  /locale/<code>.js              语言切换下拉框的本地化语言名（Weblate 生成的界面语言列表）
  *   GET  /healthz                       健康检查
@@ -56,7 +55,6 @@ final class Router
         $r('GET', '#^/api/suggest/?$#', 'ApiController', 'search');
         $r('GET', '#^/api/discover/?$#', 'ApiController', 'discover');
         $r('GET', '#^/api/meta/?$#', 'ApiController', 'meta');
-        $r('GET', '#^/media/?$#', 'MediaController', 'show');
         $r('GET', '#^/opensearch\.xml$#', 'PageController', 'opensearch');
         $r('GET', '#^/healthz$#', 'PageController', 'healthz');
         $r('POST', '#^/api/favorites/?$#', 'ApiController', 'favoriteAdd');
