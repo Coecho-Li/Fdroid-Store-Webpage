@@ -76,6 +76,18 @@ final class RepoInfo
                 }
             }
         }
+        // 回退到英语，再回退到任意首个翻译，避免未翻译语言时显示成其他语种
+        foreach (['en-US', 'en-GB', 'en', 'en_US'] as $lang) {
+            $v = $lower[strtolower($lang)] ?? null;
+            if (is_string($v) && $v !== '') {
+                return $v;
+            }
+        }
+        foreach ($map as $k => $v) {
+            if (is_string($v) && $v !== '' && str_starts_with(strtolower((string) $k), 'en')) {
+                return $v;
+            }
+        }
         foreach ($map as $v) {
             if (is_string($v) && $v !== '') {
                 return $v;
@@ -106,16 +118,79 @@ final class RepoInfo
     public function antiFeatureName(string $key, array $preferred): string
     {
         $a = $this->antiFeatures[$key] ?? null;
-        if ($a === null) {
-            return $key;
+        $n = $a !== null ? self::pick($a['name'] ?? [], $preferred) : null;
+        if ($n === null || $n === '') {
+            $n = self::builtinAntiFeature(self::ANTI_FEATURE_DEFAULTS[$key]['name'] ?? [], $preferred);
         }
-        $n = self::pick($a['name'] ?? [], $preferred);
         return ($n !== null && $n !== '') ? $n : $key;
     }
 
     public function antiFeatureDescription(string $key, array $preferred): ?string
     {
-        return self::pick($this->antiFeatures[$key]['description'] ?? [], $preferred);
+        $a = $this->antiFeatures[$key] ?? null;
+        $d = $a !== null ? self::pick($a['description'] ?? [], $preferred) : null;
+        if ($d === null || $d === '') {
+            $d = self::builtinAntiFeature(self::ANTI_FEATURE_DEFAULTS[$key]['description'] ?? [], $preferred);
+        }
+        return ($d !== null && $d !== '') ? $d : null;
+    }
+
+    /** 标准 F-Droid 反特性的内置中英文回退（源索引未提供该 key 的本地化文本时使用）。 */
+    private const ANTI_FEATURE_DEFAULTS = [
+        'Ads' => [
+            'name' => ['en-US' => 'Ads', 'zh-CN' => '广告'],
+            'description' => ['en-US' => 'This app contains advertising', 'zh-CN' => '此应用包含广告'],
+        ],
+        'DisabledAlgorithm' => [
+            'name' => ['en-US' => 'Signed Using An Unsafe Algorithm', 'zh-CN' => '使用不安全算法签名'],
+            'description' => ['en-US' => 'This app is signed with an insecure algorithm', 'zh-CN' => '此应用的安全签名较弱'],
+        ],
+        'KnownVuln' => [
+            'name' => ['en-US' => 'Known Vulnerability', 'zh-CN' => '含有已知漏洞'],
+            'description' => ['en-US' => 'This app contains a known security vulnerability', 'zh-CN' => '此应用包含已知的安全漏洞'],
+        ],
+        'NoSourceSince' => [
+            'name' => ['en-US' => 'No Source Since', 'zh-CN' => '源代码不可用'],
+            'description' => ['en-US' => 'The source code is no longer available, no updates possible', 'zh-CN' => '源代码不再可用，无法继续更新'],
+        ],
+        'NonFreeAdd' => [
+            'name' => ['en-US' => 'Non-Free Addons', 'zh-CN' => '非自由附加组件'],
+            'description' => ['en-US' => 'This app promotes non-free add-ons', 'zh-CN' => '此应用推广非自由的附加组件'],
+        ],
+        'NonFreeAssets' => [
+            'name' => ['en-US' => 'Non-Free Assets', 'zh-CN' => '非自由资产'],
+            'description' => ['en-US' => 'This app contains non-free assets', 'zh-CN' => '此应用包含非自由资源'],
+        ],
+        'NonFreeComp' => [
+            'name' => ['en-US' => 'Non-Free Components', 'zh-CN' => '非自由组件'],
+            'description' => ['en-US' => 'This app contains non-free components', 'zh-CN' => '此应用包含非自由组件'],
+        ],
+        'NonFreeDep' => [
+            'name' => ['en-US' => 'Non-Free Dependencies', 'zh-CN' => '非自由依赖项'],
+            'description' => ['en-US' => 'This app depends on other non-free apps', 'zh-CN' => '此应用依赖于其它非自由应用'],
+        ],
+        'NonFreeNet' => [
+            'name' => ['en-US' => 'Non-Free Network Services', 'zh-CN' => '非自由网络服务'],
+            'description' => ['en-US' => 'This app promotes or depends entirely on a non-free network service', 'zh-CN' => '此应用推广或完全依赖于非自由的网络服务'],
+        ],
+        'TetheredNet' => [
+            'name' => ['en-US' => 'Tethered Network Services', 'zh-CN' => '与特定网络服务绑定'],
+            'description' => ['en-US' => 'This app depends entirely on a specific network service', 'zh-CN' => '该应用完全依赖于某个网络服务实例'],
+        ],
+        'Tracking' => [
+            'name' => ['en-US' => 'Tracking', 'zh-CN' => '跟踪用户'],
+            'description' => ['en-US' => 'This app tracks and reports your activity', 'zh-CN' => '此应用会记录并报告你的活动'],
+        ],
+    ];
+
+    /** @param array<string,string> $map */
+    private static function builtinAntiFeature(array $map, array $preferred): ?string
+    {
+        if ($map === []) {
+            return null;
+        }
+        $picked = self::pick($map, $preferred);
+        return $picked ?? ($map['en-US'] ?? reset($map) ?: null);
     }
 
     public function releaseChannelName(string $key, array $preferred): string

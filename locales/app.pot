@@ -37,10 +37,6 @@ msgstr ""
 msgid "F-Droid 源浏览器"
 msgstr ""
 
-#: templates/layout.php:129
-msgid "F-Droid 源浏览器 · 只读展示 V2 索引 · 数据来自所配置的源"
-msgstr ""
-
 #: src/Http/Router.php:150
 msgid "index-v2.json 格式无效：缺少 packages 或 JSON 解析失败"
 msgstr ""
@@ -92,7 +88,7 @@ msgid "下载 APK"
 msgstr ""
 
 #: templates/repo.php:204
-msgid "不含所选抗特性"
+msgid "不含所选反特性"
 msgstr ""
 
 #: templates/repo.php:192
@@ -163,7 +159,7 @@ msgstr ""
 msgid "分页"
 msgstr ""
 
-#: templates/layout.php:119
+#: templates/layout.php:125
 msgid "切换"
 msgstr ""
 
@@ -179,6 +175,14 @@ msgstr ""
 msgid "参与翻译"
 msgstr ""
 
+#: templates/app.php:217 templates/partials/app_card.php:56 templates/repo.php:190
+msgid "反特性"
+msgstr ""
+
+#: templates/repo.php:200
+msgid "反特性模式"
+msgstr ""
+
 #: templates/app.php:172
 msgid "发布于 {date}"
 msgstr ""
@@ -188,7 +192,7 @@ msgid "发布渠道"
 msgstr ""
 
 #: templates/repo.php:244
-msgid "只看没有任何抗特性的应用"
+msgid "只看没有任何反特性的应用"
 msgstr ""
 
 #: templates/repo.php:93
@@ -268,7 +272,7 @@ msgid "应用数"
 msgstr ""
 
 #: templates/repo.php:241
-msgid "当前处于“没有任何抗特性”模式：只显示不含任何抗特性的应用。"
+msgid "当前处于“没有任何反特性”模式：只显示不含任何反特性的应用。"
 msgstr ""
 
 #: src/Http/Router.php:148
@@ -305,14 +309,6 @@ msgstr ""
 
 #: templates/repo.php:252
 msgid "找到 {count} 个与“{q}”匹配的应用"
-msgstr ""
-
-#: templates/app.php:217 templates/partials/app_card.php:56 templates/repo.php:190
-msgid "抗特性"
-msgstr ""
-
-#: templates/repo.php:200
-msgid "抗特性模式"
 msgstr ""
 
 #: templates/app.php:266
@@ -487,7 +483,7 @@ msgstr ""
 msgid "特色图片：{name}"
 msgstr ""
 
-#: templates/layout.php:112
+#: templates/layout.php:118
 msgid "界面语言"
 msgstr ""
 
@@ -549,10 +545,6 @@ msgstr ""
 
 #: src/Http/Router.php:143
 msgid "缺少源地址"
-msgstr ""
-
-#: templates/layout.php:130
-msgid "翻译由 Weblate 社区维护，语言文件位于 locales/"
 msgstr ""
 
 #: templates/app.php:278

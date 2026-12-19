@@ -214,7 +214,7 @@ ob_start();
     <aside class="app-side-col">
       <?php if ($antiFeatures !== []): ?>
         <section class="panel panel-warn">
-          <h2><?= $e($t('抗特性')) ?></h2>
+          <h2><?= $e($t('反特性')) ?></h2>
           <ul class="anti-list">
             <?php foreach ($antiFeatures as $a): ?>
               <li>

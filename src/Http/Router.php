@@ -14,7 +14,7 @@ use FdroidWeb\Repo\RepoFetcher;
  *
  * 路由表（只读，无管理后台）：
  *   GET  /                              首页：源地址输入 + 最近/已保存源
- *   GET  /source/<源 ID>                  源总览：源信息、统计、分类/抗特性 facet、全部应用
+ *   GET  /source/<源 ID>                  源总览：源信息、统计、分类/反特性 facet、全部应用
  *   GET  /source/<源 ID>/app/<包名>       应用详情
  *   GET  /import?repo=<源 ID>            快速导入：302 到 fdroidrepos:// 深链
  *   GET  /search?repo=<源 ID>&q=<关键词> 站内搜索（也可在 /source 上带 q）

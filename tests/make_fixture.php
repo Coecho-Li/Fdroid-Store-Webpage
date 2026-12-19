@@ -13,7 +13,7 @@ use FdroidWeb\Core\Filesystem;
 
 /**
  * 生成小型 index-v2.json fixture（覆盖：本地化 name/summary/description/icon/screenshots、
- * 抗特性、多渠道、多架构、权限、签名者、捐赠、whatsnew、缺失字段等）。
+ * 反特性、多渠道、多架构、权限、签名者、捐赠、whatsnew、缺失字段等）。
  */
 function fixture_index(string $baseUrl): array
 {

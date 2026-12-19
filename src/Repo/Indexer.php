@@ -12,7 +12,7 @@ use FdroidWeb\Core\Filesystem;
  * 并做本地化回退和搜索归一化。
  *
  * 为什么需要它：真实 F-Droid 索引 78MB / 5k 包，json_decode 全量约 340MB。
- * 目录文件把每个包压缩为：id、默认名、摘要、图标、分类、抗特性、最新版本号、更新时间、
+ * 目录文件把每个包压缩为：id、默认名、摘要、图标、分类、反特性、最新版本号、更新时间、
  * 搜索文本（小写拉丁 + 原文），并保留“哪个语言有本地化文本”的小表，按需读取。
  */
 final class Indexer
@@ -136,14 +136,14 @@ final class Indexer
             $channels = is_array($latest['releaseChannels'] ?? null) ? array_values($latest['releaseChannels']) : [];
             $sha = $sha ?: null;
         }
-        // 抗特性：取“所有版本”的并集（索引里元数据没有 antiFeatures 字段，只在版本上）
+        // 反特性：取“所有版本”的并集（索引里元数据没有 antiFeatures 字段，只在版本上）
         $afs = [];
         foreach ($versions as $v) {
             if (!is_array($v['antiFeatures'] ?? null)) {
                 continue;
             }
             foreach ($v['antiFeatures'] as $k => $loc) {
-                // index-v2 的 antiFeatures 是 {名称: {语言: 说明或 []}}；值为空数组也代表该版本带此抗特性
+                // index-v2 的 antiFeatures 是 {名称: {语言: 说明或 []}}；值为空数组也代表该版本带此反特性
                 if (is_string($k) && $k !== '') {
                     $afs[$k] = true;
                 }

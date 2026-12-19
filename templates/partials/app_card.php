@@ -53,7 +53,7 @@ $size = $item['size'] ?? null;
           <span class="chip chip-cat"><?= $e($info->categoryName((string) $cat, $preferred ?? $app->i18n->androidTags())) ?></span>
         <?php endforeach; ?>
         <?php foreach ($anti as $a): ?>
-          <span class="chip chip-anti" title="<?= $e($t('抗特性')) ?>"><?= $e($a) ?></span>
+          <span class="chip chip-anti" title="<?= $e($t('反特性')) ?>"><?= $e($a) ?></span>
         <?php endforeach; ?>
       </div>
     </div>

@@ -19,7 +19,7 @@ use FdroidWeb\Repo\RepoInfo;
  *  GET /api/discover?url=                          探测源（是否具备 index-v2.json / entry.json）
  *  GET /api/repo?url=                             源信息 + facet 统计
  *  GET /api/packages?url=&q=&category=&anti=&anti_mode=&license=&sort=&page=&per_page=
- *  GET /api/package?url=&id=                       包详情（元数据、版本、权限、签名者、链接、抗特性、截图）
+ *  GET /api/package?url=&id=                       包详情（元数据、版本、权限、签名者、链接、反特性、截图）
  *  GET /api/search?url=&q=&limit=8                 搜索建议
  *  GET /api/suggest?url=&q=&limit=8                同上
  *  GET/POST/DELETE /api/favorites?owner=&package=  收藏夹（可选的服务端持久化）

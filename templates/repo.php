@@ -43,7 +43,7 @@ $buildUrl = static function (array $overrides = []) use ($p, $qsBase, $sourcePat
         unset($qs['anti']);
     }
     if (in_array(($qs['anti_mode'] ?? 'any'), ['any', 'none'], true) || !in_array($qs['anti_mode'] ?? 'any', ['all', 'none', 'clean'], true)) {
-        // any 是不含后继条件的默认模式；反选 none 只有在指定了具体抗特性时才有意义
+        // any 是不含后继条件的默认模式；反选 none 只有在指定了具体反特性时才有意义
         if (($qs['anti_mode'] ?? '') === 'any' || ($qs['anti_mode'] ?? '') === '' || ($qs['anti'] ?? []) === []) {
             unset($qs['anti_mode']);
         }
@@ -187,7 +187,7 @@ ob_start();
         </select>
       </div>
       <div class="filter-group">
-        <label for="f-anti"><?= $e($t('抗特性')) ?></label>
+        <label for="f-anti"><?= $e($t('反特性')) ?></label>
         <select id="f-anti" name="anti">
           <option value=""><?= $e($t('不筛选')) ?></option>
           <?php foreach ($anti_details as $a): ?>
@@ -197,11 +197,11 @@ ob_start();
         </select>
       </div>
       <div class="filter-group">
-        <label for="f-anti-mode"><?= $e($t('抗特性模式')) ?></label>
+        <label for="f-anti-mode"><?= $e($t('反特性模式')) ?></label>
         <select id="f-anti-mode" name="anti_mode">
           <option value="any"<?= $result['anti_mode'] === 'any' ? ' selected' : '' ?>><?= $e($t('包含所选')) ?></option>
           <option value="all"<?= $result['anti_mode'] === 'all' ? ' selected' : '' ?>><?= $e($t('同时包含')) ?></option>
-          <option value="none"<?= $result['anti_mode'] === 'none' ? ' selected' : '' ?>><?= $e($t('不含所选抗特性')) ?></option>
+          <option value="none"<?= $result['anti_mode'] === 'none' ? ' selected' : '' ?>><?= $e($t('不含所选反特性')) ?></option>
         </select>
       </div>
       <div class="filter-group">
@@ -238,10 +238,10 @@ ob_start();
   </form>
   <p class="mode-tip muted">
     <?php if ($result['anti_mode'] === 'clean'): ?>
-      <?= $e($t('当前处于“没有任何抗特性”模式：只显示不含任何抗特性的应用。')) ?>
+      <?= $e($t('当前处于“没有任何反特性”模式：只显示不含任何反特性的应用。')) ?>
       <a href="<?= $e($sourcePath) ?>"><?= $e($t('退出该模式')) ?></a>
     <?php else: ?>
-      <a href="<?= $e($sourcePath . '?' . http_build_query(['anti_mode' => 'clean'])) ?>"><?= $e($t('只看没有任何抗特性的应用')) ?> →</a>
+      <a href="<?= $e($sourcePath . '?' . http_build_query(['anti_mode' => 'clean'])) ?>"><?= $e($t('只看没有任何反特性的应用')) ?> →</a>
     <?php endif; ?>
   </p>
 </section>

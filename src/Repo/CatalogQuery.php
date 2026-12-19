@@ -40,7 +40,7 @@ final class CatalogQuery
                 continue;
             }
             if ($antiMode === 'clean' && ($item['antiFeatures'] ?? []) !== []) {
-                // “纯净模式”：仅保留没有任何抗特性的包
+                // “纯净模式”：仅保留没有任何反特性的包
                 continue;
             }
             if ($antiList !== []) {
@@ -126,7 +126,7 @@ final class CatalogQuery
             ?: strcmp((string) $a['item']['id'], (string) $b['item']['id']);
         $intCmp = static fn(mixed $x, mixed $y): int => (int) ($x ?? 0) <=> (int) ($y ?? 0);
 
-        // “热门”没有下载量数据，按索引内可用信号估算：最近更新活跃度 + 版本数 + 元数据完整度 - 抗特性
+        // “热门”没有下载量数据，按索引内可用信号估算：最近更新活跃度 + 版本数 + 元数据完整度 - 反特性
         $popularScores = [];
         if ($sort === 'popular') {
             $maxUpdated = 0;
@@ -213,7 +213,7 @@ final class CatalogQuery
     }
 
     /**
-     * 汇总 facet：每个分类/抗特性/许可证的包数与本地化名。
+     * 汇总 facet：每个分类/反特性/许可证的包数与本地化名。
      *
      * @param array<string,array<string,mixed>> $catalog
      * @return array{categories:array<string,array{count:int,apps:array<string,string>}>, antiFeatures:array<string,array{count:int,names:array<string,string>}>, licenses:array<string,int>, total:int, withAnti:int}

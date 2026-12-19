@@ -26,7 +26,7 @@ final class PageController extends BaseController
         ]);
     }
 
-    /** 源总览 + 应用列表（搜索/分类/抗特性/排序/分页）。 */
+    /** 源总览 + 应用列表（搜索/分类/反特性/排序/分页）。 */
     public function repo(array $m): \FdroidWeb\Http\Response
     {
         $resolved = $this->requireRepo(isset($m['repo']) ? (string) $m['repo'] : null);
@@ -539,7 +539,7 @@ final class PageController extends BaseController
     }
 
     /**
-     * 源统计卡片：包数、分类数、抗特性分布、更新时间、索引大小、证书指纹等。
+     * 源统计卡片：包数、分类数、反特性分布、更新时间、索引大小、证书指纹等。
      *
      * @return array<string,mixed>
      */

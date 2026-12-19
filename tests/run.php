@@ -210,7 +210,7 @@ if (section('repo: buildCatalog / CatalogQuery')) {
     // 分类
     $r = CatalogQuery::run($catalog, ['category' => 'Office']);
     T::eq(array_column($r['items'], 'id'), ['org.example.notes', 'de.example.simple'], 'query: category Office -> 2 (sorted by name relevance default)');
-    // 抗特性筛选
+    // 反特性筛选
     $r = CatalogQuery::run($catalog, ['anti' => ['Ads']]);
     T::eq($r['total'], 2, 'query: anti Ads matches notes and game');
     $r = CatalogQuery::run($catalog, ['anti' => ['Ads', 'NonFreeNet'], 'anti_mode' => 'all']);
@@ -337,6 +337,8 @@ if (section('http: fixture server end-to-end')) {
     T::notContains($r->body, 'id="repo-url"', 'source: no arbitrary URL input');
     T::contains($r->body, 'lang-select', 'source: language selector');
     T::contains($r->body, 'zh_CN', 'source: zh_CN option listed');
+    T::ok((bool) preg_match('#<footer.*id="lang-select".*</footer>#s', $r->body), 'footer: language selector moved to footer');
+    T::notContains($r->body, '翻译由 Weblate 社区维护', 'footer: old footer content removed');
 
     // /source downloads fixture, verifies sha256, builds catalog
     $start = microtime(true);
@@ -642,6 +644,12 @@ if (section('misc: helpers & error objects')) {
     T::eq($pick, 'A', 'RepoInfo::pick: language prefix');
     $pick = RepoInfo::pick([], ['en-US']);
     T::eq($pick, null, 'RepoInfo::pick: empty');
+    $pick = RepoInfo::pick(['de' => 'Hallo', 'en-US' => 'Hello'], ['zh-CN']);
+    T::eq($pick, 'Hello', 'RepoInfo::pick: falls back to English before arbitrary language');
+    $blankInfo = new \FdroidWeb\Repo\RepoInfo();
+    T::eq($blankInfo->antiFeatureName('Ads', ['zh-CN']), '广告', 'antiFeature: builtin zh name fallback');
+    T::eq($blankInfo->antiFeatureDescription('Tracking', ['zh-CN']), '此应用会记录并报告你的活动', 'antiFeature: builtin zh description fallback');
+    T::eq($blankInfo->antiFeatureName('Ads', ['fr-FR']), 'Ads', 'antiFeature: builtin English name fallback');
 
     $root = dirname(__DIR__);
     $i18n = new I18n($root . '/locales', $tmpRoot . '/i18n-edge', null, false);

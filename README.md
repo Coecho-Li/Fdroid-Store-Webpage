@@ -16,9 +16,9 @@ F-Droid 源地址后，自动读取该源的 `entry.json` / `index-v2.json`，�
 | 页面 | 地址 | 说明 |
 | --- | --- | --- |
 | 首页 | `/` | 直接 302 进入默认源路径 `/source/<默认源 ID>`（顶栏显示当前源图标/名称/索引同步状态；多源时下拉切换，单源时隐藏下拉菜单） |
-| 源总览 | `/source/<源 ID>`（`/source` 使用默认源） | 官方源展示页：源图标/简介/统计、快速导入 F-Droid、分类 / 抗特性 / 许可证筛选、排序、分页、全部应用 |
+| 源总览 | `/source/<源 ID>`（`/source` 使用默认源） | 官方源展示页：源图标/简介/统计、快速导入 F-Droid、分类 / 反特性 / 许可证筛选、排序、分页、全部应用 |
 | 快速导入源 | `/import/<源 ID>`（`/import` 使用默认源） | 302 跳转到 `fdroidrepos://...`，供分享或一键在 F-Droid 客户端中添加源；支持配置 fingerprint |
-| 应用详情 | `/source/<源 ID>/app/<包名>` | 本地化简介与描述、截图、宣传图、版本历史、权限、签名者、抗特性、捐赠/源码链接 |
+| 应用详情 | `/source/<源 ID>/app/<包名>` | 本地化简介与描述、截图、宣传图、版本历史、权限、签名者、反特性、捐赠/源码链接 |
 | 搜索 | `/source/<源 ID>?q=<关键词>`（`/search` 兼容） | 站内搜索 |
 | 自动补全 | `/api/suggest?repo=<源 ID>&q=<前缀>` | 输入框建议 |
 | JSON API | `/api/repo`、`/api/packages`、`/api/package`、`/api/meta` 等 | 只读 JSON 接口 |
@@ -28,7 +28,7 @@ F-Droid 源地址后，自动读取该源的 `entry.json` / `index-v2.json`，�
 
 常用查询参数：`q`、`category`、`anti`（可重复）、`anti_mode=any|all|none|clean`、
 `license`、`sort=relevance|name|updated|added|version|size|size_asc`、`page`、`per_page`、
-`lang=<界面语言>`。其中 `anti_mode=clean` 只显示没有任何抗特性的应用。
+`lang=<界面语言>`。其中 `anti_mode=clean` 只显示没有任何反特性的应用。
 
 ## 环境要求
 
@@ -188,7 +188,7 @@ php tests/run.php http            # 只跑名称包含 http 的测试段
 测试不依赖 PHPUnit，内置轻量断言运行器，覆盖：
 
 - i18n：`.po` 解析、`.mo` 生成（用 `msgunfmt` 与 Python `gettext` 实际加载验证）、语言协商与复数规则
-- 索引：fixture 仓库构建、搜索、筛选、抗特性并集、分页、facet、本地化回退
+- 索引：fixture 仓库构建、搜索、筛选、反特性并集、分页、facet、本地化回退
 - HTTP：配置源（`repo` ID 与默认源）、fixture 静态服务器 + 应用 Kernel 端到端渲染、中文界面、API、收藏夹持久化、媒体代理
 - 完整性校验：`entry.json` SHA-256 不一致时返回 502 且不写入损坏缓存
 - 离线模式：已缓存源可离线浏览，未缓存源返回 503

@@ -27,9 +27,6 @@ msgstr "APK SHA-256"
 msgid "F-Droid 源浏览器"
 msgstr "F-Droid 源浏览器"
 
-msgid "F-Droid 源浏览器 · 只读展示 V2 索引 · 数据来自所配置的源"
-msgstr "F-Droid 源浏览器 · 只读展示 V2 索引 · 数据来自所配置的源"
-
 msgid "index-v2.json 格式无效：缺少 packages 或 JSON 解析失败"
 msgstr "index-v2.json 格式无效：缺少 packages 或 JSON 解析失败"
 
@@ -68,8 +65,8 @@ msgstr "下一页"
 msgid "下载 APK"
 msgstr "下载 APK"
 
-msgid "不含所选抗特性"
-msgstr "不含所选抗特性"
+msgid "不含所选反特性"
+msgstr "不含所选反特性"
 
 msgid "不筛选"
 msgstr "不筛选"
@@ -134,14 +131,20 @@ msgstr "包数量（索引声明）"
 msgid "参与翻译"
 msgstr "参与翻译"
 
+msgid "反特性"
+msgstr "反特性"
+
+msgid "反特性模式"
+msgstr "反特性模式"
+
 msgid "发布于 {date}"
 msgstr "发布于 {date}"
 
 msgid "发布渠道"
 msgstr "发布渠道"
 
-msgid "只看没有任何抗特性的应用"
-msgstr "只看没有任何抗特性的应用"
+msgid "只看没有任何反特性的应用"
+msgstr "只看没有任何反特性的应用"
 
 msgid "可能过期"
 msgstr "可能过期"
@@ -200,8 +203,8 @@ msgstr "应用描述"
 msgid "应用数"
 msgstr "应用数"
 
-msgid "当前处于“没有任何抗特性”模式：只显示不含任何抗特性的应用。"
-msgstr "当前处于“没有任何抗特性”模式：只显示不含任何抗特性的应用。"
+msgid "当前处于“没有任何反特性”模式：只显示不含任何反特性的应用。"
+msgstr "当前处于“没有任何反特性”模式：只显示不含任何反特性的应用。"
 
 msgid "当前环境禁止远程抓取索引且本地无缓存"
 msgstr "当前环境禁止远程抓取索引且本地无缓存"
@@ -229,12 +232,6 @@ msgstr "手表截图"
 
 msgid "找到 {count} 个与“{q}”匹配的应用"
 msgstr "找到 {count} 个与“{q}”匹配的应用"
-
-msgid "抗特性"
-msgstr "抗特性"
-
-msgid "抗特性模式"
-msgstr "抗特性模式"
 
 msgid "捐赠"
 msgstr "捐赠"
@@ -412,9 +409,6 @@ msgstr "缺少包名"
 
 msgid "缺少源地址"
 msgstr "缺少源地址"
-
-msgid "翻译由 Weblate 社区维护，语言文件位于 locales/"
-msgstr "翻译由 Weblate 社区维护，语言文件位于 locales/"
 
 msgid "视频"
 msgstr "视频"

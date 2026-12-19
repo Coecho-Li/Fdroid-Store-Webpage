@@ -103,22 +103,6 @@ $assetVer = '1.2.0';
         <div id="suggest-list" class="suggest-list" role="listbox" hidden></div>
       </div>
     </form>
-    <div class="header-actions">
-      <form class="lang-switch" method="get" action="<?= $e($langAction) ?>" data-lang-form>
-        <?php foreach (($current_query ?? []) as $k => $v): ?>
-          <?php if ($k === 'lang' || is_array($v)) { continue; } ?>
-          <input type="hidden" name="<?= $e($k) ?>" value="<?= $e($v) ?>">
-        <?php endforeach; ?>
-        <label class="sr-only" for="lang-select"><?= $e($t('界面语言')) ?></label>
-        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm6.9 6h-2.6a15.6 15.6 0 00-1.2-3.1A8 8 0 0118.9 8zM12 4c.7 1 1.3 2.3 1.7 4h-3.4c.4-1.7 1-3 1.7-4zM4.3 14a8 8 0 010-4h3a17 17 0 000 4h-3zm.8 2h2.6c.3 1.1.7 2.1 1.2 3.1A8 8 0 015.1 16zM8.9 8H6.3a8 8 0 013.8-3.1C9.6 5.9 9.2 6.9 8.9 8zM12 20c-.7-1-1.3-2.3-1.7-4h3.4c-.4 1.7-1 3-1.7 4zm2.1-6H9.9a15 15 0 010-4h4.2a15 15 0 010 4zm1 2c-.3 1.1-.7 2.1-1.2 3.1a8 8 0 013.8-3.1h-2.6zm1.9-2a17 17 0 000-4h3a8 8 0 010 4h-3z"/></svg>
-        <select id="lang-select" name="lang" onchange="this.form.submit()">
-          <?php foreach ($locales as $code => $native): ?>
-            <option value="<?= $e($code) ?>" lang="<?= $e(str_replace('_', '-', (string) $code)) ?>"<?= $code === $locale ? ' selected' : '' ?>><?= $e($native) ?></option>
-          <?php endforeach; ?>
-        </select>
-        <noscript><button type="submit" class="btn btn-small"><?= $e($t('切换')) ?></button></noscript>
-      </form>
-    </div>
   </div>
 </header>
 <main id="main" class="container main">
@@ -126,8 +110,20 @@ $assetVer = '1.2.0';
 </main>
 <footer class="site-footer">
   <div class="container footer-inner">
-    <p><?= $e($t('F-Droid 源浏览器 · 只读展示 V2 索引 · 数据来自所配置的源')) ?></p>
-    <p class="muted"><?= $e($t('翻译由 Weblate 社区维护，语言文件位于 locales/')) ?></p>
+    <form class="lang-switch" method="get" action="<?= $e($langAction) ?>" data-lang-form>
+      <?php foreach (($current_query ?? []) as $k => $v): ?>
+        <?php if ($k === 'lang' || is_array($v)) { continue; } ?>
+        <input type="hidden" name="<?= $e($k) ?>" value="<?= $e($v) ?>">
+      <?php endforeach; ?>
+      <label class="sr-only" for="lang-select"><?= $e($t('界面语言')) ?></label>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm6.9 6h-2.6a15.6 15.6 0 00-1.2-3.1A8 8 0 0118.9 8zM12 4c.7 1 1.3 2.3 1.7 4h-3.4c.4-1.7 1-3 1.7-4zM4.3 14a8 8 0 010-4h3a17 17 0 000 4h-3zm.8 2h2.6c.3 1.1.7 2.1 1.2 3.1A8 8 0 015.1 16zM8.9 8H6.3a8 8 0 013.8-3.1C9.6 5.9 9.2 6.9 8.9 8zM12 20c-.7-1-1.3-2.3-1.7-4h3.4c-.4 1.7-1 3-1.7 4zm2.1-6H9.9a15 15 0 010-4h4.2a15 15 0 010 4zm1 2c-.3 1.1-.7 2.1-1.2 3.1a8 8 0 013.8-3.1h-2.6zm1.9-2a17 17 0 000-4h3a8 8 0 010 4h-3z"/></svg>
+      <select id="lang-select" name="lang" onchange="this.form.submit()">
+        <?php foreach ($locales as $code => $native): ?>
+          <option value="<?= $e($code) ?>" lang="<?= $e(str_replace('_', '-', (string) $code)) ?>"<?= $code === $locale ? ' selected' : '' ?>><?= $e($native) ?></option>
+        <?php endforeach; ?>
+      </select>
+      <noscript><button type="submit" class="btn btn-small"><?= $e($t('切换')) ?></button></noscript>
+    </form>
   </div>
 </footer>
 <script src="<?= $e($p) ?>/assets/js/app.js?v=<?= $e($assetVer) ?>" defer></script>
