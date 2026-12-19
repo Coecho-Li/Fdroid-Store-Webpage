@@ -14,9 +14,14 @@ $detailUrl = static fn(string $a, array $extra = []): string => $p . '/source/ap
 $appLink = static fn(array $extra = []): string => $detailUrl((string) $app['id'], $extra);
 $icon = $app['icon'] ?? null;
 $iconHref = null;
-if (is_array($icon) && isset($icon['name']) && !empty($app['apkBase'])) {
-    $remote = $app['apkBase'] . '/' . ltrim((string) $icon['name'], '/');
-    $iconHref = $p . '/media?src=' . rawurlencode($remote) . '&amp;fallback=1&amp;label=' . rawurlencode((string) $app['name']);
+if (is_array($icon) && isset($icon['name']) && trim((string) $icon['name']) !== '') {
+    $iconName = trim((string) $icon['name']);
+    $remote = preg_match('#^https?://#i', $iconName)
+        ? $iconName
+        : (!empty($app['apkBase']) ? $app['apkBase'] . '/' . ltrim($iconName, '/') : '');
+    if ($remote !== '') {
+        $iconHref = $p . '/media?' . http_build_query(['src' => $remote, 'fallback' => '1', 'label' => (string) $app['name']]);
+    }
 }
 $latest = $app['latest'];
 $deviceLabels = $app['device_labels'] ?? ['phone' => $t('手机截图')];
@@ -47,7 +52,7 @@ ob_start();
   <header class="app-hero panel">
     <div class="app-hero-icon">
       <?php if ($iconHref !== null): ?>
-        <img src="<?= $e($iconHref) ?>" alt="" width="128" height="128" decoding="async">
+        <img src="<?= $e($iconHref) ?>" alt="" width="128" height="128" decoding="async" onerror="this.onerror=null;this.src='<?= $e($p) ?>/assets/img/app-placeholder.svg'">
       <?php else: ?>
         <img src="<?= $e($p) ?>/assets/img/app-placeholder.svg" alt="" width="128" height="128">
       <?php endif; ?>
@@ -101,9 +106,10 @@ ob_start();
     </div>
   </header>
 
-  <?php if (!empty($app['featureGraphic']) && !empty($app['apkBase'])): ?>
+  <?php if (!empty($app['featureGraphic']) && (!empty($app['apkBase']) || str_starts_with((string) ($app['featureGraphic']['name'] ?? ''), 'http'))): ?>
+    <?php $fgName = (string) $app['featureGraphic']['name']; $fgRemote = preg_match('#^https?://#i', $fgName) ? $fgName : $app['apkBase'] . '/' . ltrim($fgName, '/'); ?>
     <figure class="app-feature">
-      <img src="<?= $e($p . '/media?src=' . rawurlencode($app['apkBase'] . '/' . ltrim((string) $app['featureGraphic']['name'], '/'))) ?>" alt="<?= $e($t('特色图片：{name}', ['name' => $app['name']])) ?>" loading="lazy" decoding="async">
+      <img src="<?= $e($p . '/media?' . http_build_query(['src' => $fgRemote])) ?>" alt="<?= $e($t('特色图片：{name}', ['name' => $app['name']])) ?>" loading="lazy" decoding="async">
     </figure>
   <?php endif; ?>
 
@@ -125,9 +131,9 @@ ob_start();
             <h3 class="screenshot-type"><?= $e($deviceLabels[$type] ?? $type) ?></h3>
             <div class="screenshot-strip" data-carousel>
               <?php foreach ($files as $i => $f): ?>
-                <?php $remote = $app['apkBase'] . '/' . ltrim((string) $f['name'], '/'); ?>
-                <a class="screenshot" href="<?= $e($p . '/media?src=' . rawurlencode($remote)) ?>" target="_blank" rel="noopener">
-                  <img src="<?= $e($p . '/media?src=' . rawurlencode($remote)) ?>" alt="<?= $e($t('截图 {n}', ['n' => $i + 1])) ?>" loading="lazy" decoding="async">
+                <?php $shotName = (string) $f['name']; $remote = preg_match('#^https?://#i', $shotName) ? $shotName : $app['apkBase'] . '/' . ltrim($shotName, '/'); $shotHref = $p . '/media?' . http_build_query(['src' => $remote]); ?>
+                <a class="screenshot" href="<?= $e($shotHref) ?>" target="_blank" rel="noopener">
+                  <img src="<?= $e($shotHref) ?>" alt="<?= $e($t('截图 {n}', ['n' => $i + 1])) ?>" loading="lazy" decoding="async">
                 </a>
               <?php endforeach; ?>
             </div>
@@ -273,9 +279,9 @@ ob_start();
           <h2><?= $e($t('宣传图')) ?></h2>
           <?php foreach (['promoGraphic' => $t('宣传图'), 'tvBanner' => $t('TV 横幅')] as $k => $label): ?>
             <?php if (!empty($app[$k]) && !empty($app['apkBase'])): ?>
-              <?php $remote = $app['apkBase'] . '/' . ltrim((string) $app[$k]['name'], '/'); ?>
+              <?php $promoName = (string) $app[$k]['name']; $remote = preg_match('#^https?://#i', $promoName) ? $promoName : $app['apkBase'] . '/' . ltrim($promoName, '/'); ?>
               <figure class="promo-figure">
-                <img src="<?= $e($p . '/media?src=' . rawurlencode($remote)) ?>" alt="<?= $e($label) ?>" loading="lazy" decoding="async">
+                <img src="<?= $e($p . '/media?' . http_build_query(['src' => $remote])) ?>" alt="<?= $e($label) ?>" loading="lazy" decoding="async">
                 <figcaption><?= $e($label) ?></figcaption>
               </figure>
             <?php endif; ?>

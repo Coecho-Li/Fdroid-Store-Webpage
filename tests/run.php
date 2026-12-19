@@ -299,7 +299,12 @@ if (section('http: fixture server end-to-end')) {
     $cfg = Config::fromFile(dirname(__DIR__) . '/config/config.php')->with([
         'data_dir' => $tmpRoot . '/app-data',
         'repos' => [
-            'fixture' => ['name' => 'Fixture Test Repo', 'url' => $fixtureBase],
+            'fixture' => [
+                'name' => 'Fixture Test Repo',
+                'url' => $fixtureBase,
+                'fingerprint' => 'AABBCCDDEEFF00112233445566778899AABBCCDDEEFF00112233445566778899',
+                'website' => 'https://example.org/fixture',
+            ],
             'unreachable' => 'http://127.0.0.1:1/nope',
         ],
         'default_repo' => 'fixture',
@@ -310,29 +315,58 @@ if (section('http: fixture server end-to-end')) {
         return $kernel->handle(new Request('GET', $path, $query, $headers, $cookies));
     };
 
-    // home
+    // home redirects directly to default source
     $r = $get('/', [], ['accept' => 'text/html']);
-    T::eq($r->status, 200, 'home: 200');
+    T::eq($r->status, 302, 'home: 302 to default source');
+    T::contains((string) ($r->headers['Location'] ?? ''), '/source?repo=fixture', 'home: redirect target');
     $rHead = $kernel->handle(new Request('HEAD', '/', [], ['accept' => 'text/html'], []));
-    T::eq($rHead->status, 200, 'home: HEAD 200');
+    T::eq($rHead->status, 302, 'home: HEAD 302');
     T::eq($rHead->body, '', 'home: HEAD empty body');
     $rHead = $kernel->handle(new Request('HEAD', '/source', [], ['accept' => 'text/html'], []));
     T::eq($rHead->status, 200, 'source: HEAD 200');
-    T::contains($r->body, 'data-repo-id="fixture"', 'home: configured repo listed');
-    T::notContains($r->body, 'id="repo-url"', 'home: no arbitrary URL input');
-    T::contains($r->body, 'lang-select', 'home: language selector');
-    T::contains($r->body, 'zh_CN', 'home: zh_CN option listed');
+    $r = $get('/source', [], ['accept' => 'text/html']);
+    T::eq($r->status, 200, 'source: default 200');
+    T::contains($r->body, 'id="source-select"', 'source: topbar source switcher present for multiple repos');
+    T::notContains($r->body, 'id="repo-url"', 'source: no arbitrary URL input');
+    T::contains($r->body, 'lang-select', 'source: language selector');
+    T::contains($r->body, 'zh_CN', 'source: zh_CN option listed');
 
     // /source downloads fixture, verifies sha256, builds catalog
     $start = microtime(true);
     $r = $get('/source', ['url' => $fixtureBase], ['accept' => 'text/html']);
     T::eq($r->status, 200, 'repo: 200 (got ' . $r->status . ' ' . substr(strip_tags($r->body), 0, 200) . ')');
     T::contains($r->body, 'Example Test Repo', 'repo: repo name rendered');
+    T::contains($r->body, 'fdroidrepos://127.0.0.1:8787/fakerepo?fingerprint=AABBCC', 'repo: F-Droid client deep link');
+    T::contains($r->body, '/import?repo=fixture', 'repo: quick import link displayed');
+    T::contains($r->body, 'https://example.org/fixture', 'repo: official website link');
+    T::contains($r->body, 'class="repo-showcase panel"', 'repo: showcase hero rendered');
+    T::contains($r->body, 'fallback=1', 'repo: media fallback query present');
+    T::notContains($r->body, '&amp;amp;', 'repo: no double-escaped query strings');
     T::contains($r->body, 'Example Notes', 'repo: app name rendered');
     T::contains($r->body, '共 5 个应用', 'repo: count rendered');
     T::contains($r->body, 'org.example.notes', 'repo: app id rendered');
     T::contains($r->body, '/media?src=' . rawurlencode($fixtureBase . '/org.example.notes/en-US/icon.png'), 'repo: icon proxied through /media');
     T::ok(is_file($tmpRoot . '/app-data/repos/' . RepoFetcher::slugFor($fixtureBase) . '/index.json'), 'repo: index cached on disk');
+    // 单源时顶栏隐藏源下拉菜单
+    $singleCfg = new Config(array_replace(Config::fromFile(dirname(__DIR__) . '/config/config.php')->all(), [
+        'data_dir' => $tmpRoot . '/app-data',
+        'repos' => ['fixture' => ['name' => 'Fixture Test Repo', 'url' => $fixtureBase]],
+        'default_repo' => 'fixture',
+    ]));
+    $singleKernel = new Kernel($singleCfg, dirname(__DIR__));
+    $rSingle = $singleKernel->handle(new Request('GET', '/source', [], ['accept' => 'text/html'], []));
+    T::eq($rSingle->status, 200, 'source: single repo 200');
+    T::notContains($rSingle->body, 'id="source-select"', 'source: source switcher hidden when only one repo');
+
+    // 快速导入链接：网页链接 302 到 F-Droid 客户端 deep link
+    $rImport = $get('/import', ['repo' => 'fixture']);
+    T::eq($rImport->status, 302, 'import: 302 to F-Droid client scheme');
+    T::eq($rImport->headers['Location'] ?? '', 'fdroidrepos://127.0.0.1:8787/fakerepo?fingerprint=AABBCCDDEEFF00112233445566778899AABBCCDDEEFF00112233445566778899', 'import: deep link with fingerprint');
+    $rImportSingle = $singleKernel->handle(new Request('GET', '/import', [], ['accept' => 'text/html'], []));
+    T::eq($rImportSingle->status, 302, 'import: default source works');
+    T::contains($rImportSingle->headers['Location'] ?? '', 'fdroidrepos://127.0.0.1:8787/fakerepo', 'import: default deep link');
+    $rImportBad = $get('/import', ['repo' => 'not-configured']);
+    T::eq($rImportBad->status, 400, 'import: unknown source rejected');
     T::ok(($r2 = $get('/source', ['url' => $fixtureBase]))->status === 200 && str_contains($r2->body, 'badge-cache'), 'repo: second load from cache');
     $took = microtime(true) - $start;
     T::ok($took < 5, 'repo: fast enough (' . round($took, 2) . 's)');
@@ -363,9 +397,9 @@ if (section('http: fixture server end-to-end')) {
     $r = $get('/source', ['url' => $fixtureBase], ['accept' => 'text/html'], ['fd_lang' => 'zh_CN']);
     T::contains($r->body, '<html lang="zh-CN">', 'repo zh cookie: html lang');
     // Accept-Language driven
-    $r = $get('/', [], ['accept' => 'text/html', 'accept-language' => 'zh-CN,zh;q=0.9,en;q=0.5']);
-    T::contains($r->body, '<html lang="zh-CN">', 'home zh: via Accept-Language');
-    T::contains($r->body, '浏览该源', 'home zh: translated button');
+    $r = $get('/source', [], ['accept' => 'text/html', 'accept-language' => 'zh-CN,zh;q=0.9,en;q=0.5']);
+    T::contains($r->body, '<html lang="zh-CN">', 'source zh: via Accept-Language');
+    T::contains($r->body, '复制源地址', 'source zh: translated button');
     // app grid localized (zh item name/summary from repo? catalog default en; list name stays en because summary zh only affects summary via localized_ getter)
     // app detail: zh summary
     $r = $get('/source/app', ['url' => $fixtureBase, 'id' => 'org.example.notes', 'lang' => 'zh-CN']);
@@ -452,6 +486,7 @@ if (section('http: fixture server end-to-end')) {
     [$st, $d] = $api('/api/package', ['url' => $fixtureBase, 'id' => 'com.example.game']);
     T::eq($st, 200, 'api package: 200');
     T::eq($d['name'], 'Example Action Game', 'api package: name');
+    T::eq($d['icon'], $fixtureBase . '/com.example.game/en-US/icon.png', 'api package: icon url');
     T::eq($d['versions'][0]['versionName'], '1.2.3', 'api package: version');
     T::eq($d['versions'][0]['apk_url'], $fixtureBase . '/com.example.game_10203.apk', 'api package: apk url');
     T::eq($d['versions'][0]['manifest']['usesSdk']['minSdkVersion'], 21, 'api package: manifest');
@@ -499,6 +534,9 @@ if (section('http: fixture server end-to-end')) {
     T::eq($r->status, 404, 'media missing no fallback: 404');
     $r = $get('/media', ['src' => 'file:///etc/passwd', 'fallback' => '1']);
     T::contains($r->body, '<svg', 'media invalid scheme: fallback svg');
+    $r = $get('/media', ['src' => $fixtureBase . '/org.example.notes/en-US/icon.png', 'fallback' => '1', 'label' => 'Example Notes']);
+    T::eq($r->status, 200, 'media icon missing: fallback 200');
+    T::contains($r->body, '<svg', 'media icon missing: fallback svg');
     // 用 fixture 服务器提供的 PNG 测试真实抓取 + 魔数检测
     file_put_contents($docroot . '/pixel.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='));
     $r = $get('/media', ['src' => 'http://127.0.0.1:8787/pixel.png']);

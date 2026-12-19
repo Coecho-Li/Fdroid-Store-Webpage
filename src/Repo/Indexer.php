@@ -168,14 +168,32 @@ final class Indexer
         if ($map === []) {
             return null;
         }
-        foreach ($preferred as $lang) {
-            if (isset($map[$lang]) && is_string($map[$lang]['name'] ?? null)) {
-                return ['lang' => $lang] + $map[$lang];
+        $lower = [];
+        foreach ($map as $lang => $file) {
+            if (is_array($file) && is_string($file['name'] ?? null) && trim((string) $file['name']) !== '') {
+                $lower[strtolower(trim((string) $lang))] = [(string) $lang, $file];
             }
         }
-        $firstKey = array_key_first($map);
-        $file = $map[$firstKey];
-        return is_array($file) ? ['lang' => (string) $firstKey] + $file : null;
+        if ($lower === []) {
+            return null;
+        }
+        foreach ($preferred as $lang) {
+            $key = strtolower(trim($lang));
+            if (isset($lower[$key])) {
+                [$origLang, $file] = $lower[$key];
+                return ['lang' => $origLang] + $file;
+            }
+        }
+        foreach ($preferred as $lang) {
+            $prefix = strtolower(explode('-', str_replace('_', '-', trim($lang)))[0]);
+            foreach ($lower as $l => [$origLang, $file]) {
+                if (strtolower(explode('-', str_replace('_', '-', $l))[0]) === $prefix) {
+                    return ['lang' => $origLang] + $file;
+                }
+            }
+        }
+        $first = reset($lower);
+        return ['lang' => $first[0]] + $first[1];
     }
 
     /**
@@ -250,11 +268,15 @@ final class Indexer
      *
      * @return array<string,array<string,mixed>>
      */
+    private const CATALOG_CACHE_VERSION = '2';
+
     public static function catalog(IndexRef $ref): array
     {
         $cache = $ref->dir . '/packages.idx.json';
+        $versionFile = $ref->dir . '/packages.idx.version';
         $indexFile = $ref->indexPath();
-        if (is_file($cache) && filemtime($cache) >= filemtime($indexFile)) {
+        $versionOk = is_file($versionFile) && trim((string) @file_get_contents($versionFile)) === self::CATALOG_CACHE_VERSION;
+        if ($versionOk && is_file($cache) && filemtime($cache) >= filemtime($indexFile)) {
             $data = Filesystem::readJson($cache);
             if ($data !== null) {
                 return $data;
@@ -263,6 +285,7 @@ final class Indexer
         $index = $ref->data();
         $catalog = self::buildCatalog($index);
         Filesystem::writeJson($cache, $catalog);
+        @file_put_contents($versionFile, self::CATALOG_CACHE_VERSION);
         return $catalog;
     }
 

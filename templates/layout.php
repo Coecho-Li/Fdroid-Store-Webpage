@@ -1,7 +1,8 @@
 <?php
 /**
- * 基础布局：<head>、页头（品牌、搜索框、语言切换）、页脚。
- * 模板变量：$title, $main, $locale, $locales, $repo_url, $app, $i18n, $e, $t, $tn, $basePath
+ * 基础布局：<head>、页头（品牌、源切换、搜索框、语言切换）、页脚。
+ * 模板变量：$title, $main, $locale, $locales, $repo_url, $repo_key, $configured_repos,
+ *           $current_repo_key, $current_path, $current_query, $app, $i18n, $e, $t, $tn, $basePath
  */
 /** @var callable $e */
 /** @var callable $t */
@@ -10,9 +11,12 @@
 $p = $basePath ?? '';
 $repoUrl = $repo_url ?? '';
 $repoKey = (string) ($repo_key ?? '');
-$headerRepoField = $repoKey !== '' ? 'repo' : 'url';
-$headerRepoValue = $repoKey !== '' ? $repoKey : $repoUrl;
-$assetVer = '1.0.0';
+$currentRepoKey = (string) ($current_repo_key ?? $repoKey);
+$configuredRepos = $configured_repos ?? [];
+$headerRepoField = $currentRepoKey !== '' ? 'repo' : 'url';
+$headerRepoValue = $currentRepoKey !== '' ? $currentRepoKey : $repoUrl;
+$langAction = $p . (($current_path ?? '/') ?: '/');
+$assetVer = '1.1.0';
 ?>
 <!doctype html>
 <html lang="<?= $e(str_replace('_', '-', (string) $locale)) ?>">
@@ -21,7 +25,7 @@ $assetVer = '1.0.0';
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $e($title ?? $t('F-Droid 源浏览器')) ?></title>
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="<?= $e($t('输入任意 F-Droid 源地址，浏览源信息、包列表与应用详情')) ?>">
+<meta name="description" content="<?= $e($t('浏览 F-Droid 源的应用列表与应用详情')) ?>">
 <link rel="icon" href="<?= $e($p) ?>/assets/img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="<?= $e($p) ?>/assets/css/app.css?v=<?= $e($assetVer) ?>">
 <link rel="search" type="application/opensearchdescription+xml" href="<?= $e($p) ?>/opensearch.xml" title="F-Droid Store Web">
@@ -42,6 +46,19 @@ $assetVer = '1.0.0';
         <small><?= $e($t('源浏览器')) ?></small>
       </span>
     </a>
+    <?php if (count($configuredRepos) > 1): ?>
+      <form class="source-switch" method="get" action="<?= $e($p) ?>/source" data-source-form>
+        <label class="sr-only" for="source-select"><?= $e($t('选择源')) ?></label>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v2H4V5zm0 6h16v2H4v-2zm0 6h16v2H4v-2z"/></svg>
+        <select id="source-select" name="repo" onchange="this.form.submit()">
+          <?php foreach ($configuredRepos as $code => $repo): ?>
+            <?php $label = trim((string) ($repo['name'] ?? '')) !== '' ? (string) $repo['name'] : (string) $code; ?>
+            <option value="<?= $e((string) $code) ?>"<?= (string) $code === $currentRepoKey ? ' selected' : '' ?>><?= $e($label) ?></option>
+          <?php endforeach; ?>
+        </select>
+        <noscript><button type="submit" class="btn btn-small"><?= $e($t('切换')) ?></button></noscript>
+      </form>
+    <?php endif; ?>
     <form class="header-search" action="<?= $e($p) ?>/source" method="get" role="search" autocomplete="off">
       <input type="hidden" name="<?= $e($headerRepoField) ?>" value="<?= $e($headerRepoValue) ?>">
       <label class="sr-only" for="header-q"><?= $e($t('搜索应用')) ?></label>
@@ -56,7 +73,7 @@ $assetVer = '1.0.0';
       </div>
     </form>
     <div class="header-actions">
-      <form class="lang-switch" method="get" action="<?= $e($p) ?>" data-lang-form>
+      <form class="lang-switch" method="get" action="<?= $e($langAction) ?>" data-lang-form>
         <?php foreach (($current_query ?? []) as $k => $v): ?>
           <?php if ($k === 'lang' || is_array($v)) { continue; } ?>
           <input type="hidden" name="<?= $e($k) ?>" value="<?= $e($v) ?>">
@@ -78,7 +95,7 @@ $assetVer = '1.0.0';
 </main>
 <footer class="site-footer">
   <div class="container footer-inner">
-    <p><?= $e($t('F-Droid 源浏览器 · 只读浏览任意 V2 索引 · 数据来自所填源的 index-v2.json')) ?></p>
+    <p><?= $e($t('F-Droid 源浏览器 · 只读展示 V2 索引 · 数据来自所配置的源')) ?></p>
     <p class="muted"><?= $e($t('翻译由 Weblate 社区维护，语言文件位于 locales/')) ?></p>
   </div>
 </footer>

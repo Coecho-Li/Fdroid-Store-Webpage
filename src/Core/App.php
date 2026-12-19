@@ -24,7 +24,7 @@ final class App
     public readonly HttpClient $http;
     /** 当前请求解析到的源（供视图/控制器按需读取完整索引做本地化） */
     public ?\FdroidWeb\Repo\IndexRef $currentRef = null;
-    /** @var array<string,array{id:string,name:string,description:string,url:string,slug:string}> */
+    /** @var array<string,array{id:string,name:string,description:string,url:string,slug:string,fingerprint:string,website:string,badge:string}> */
     private array $repos = [];
     private ?string $defaultRepoId = null;
 
@@ -50,7 +50,7 @@ final class App
             (int) $config->get('max_index_bytes'),
             (bool) $config->get('allow_remote_fetch', true),
         );
-        $this->media = new MediaCache($this->dataDir . '/media', 12, (bool) $config->get('allow_remote_fetch', true));
+        $this->media = new MediaCache($this->dataDir . '/media', max(5, min(30, (int) $config->get('http_timeout', 20))), (bool) $config->get('allow_remote_fetch', true), 8 * 1024 * 1024, (string) $config->get('user_agent'));
     }
 
     public static function boot(?Config $config = null, ?string $rootDir = null): self
@@ -99,10 +99,16 @@ final class App
                 $url = $spec;
                 $name = '';
                 $desc = '';
+                $fingerprint = '';
+                $website = '';
+                $badge = '';
             } elseif (is_array($spec)) {
                 $url = (string) ($spec['url'] ?? '');
                 $name = (string) ($spec['name'] ?? '');
                 $desc = (string) ($spec['description'] ?? '');
+                $fingerprint = (string) ($spec['fingerprint'] ?? '');
+                $website = (string) ($spec['website'] ?? '');
+                $badge = (string) ($spec['badge'] ?? '');
             } else {
                 continue;
             }
@@ -116,6 +122,9 @@ final class App
                 'description' => $desc,
                 'url' => $normalized,
                 'slug' => RepoFetcher::slugFor($normalized),
+                'fingerprint' => preg_replace('/\s+/', '', $fingerprint) ?? '',
+                'website' => trim($website),
+                'badge' => trim($badge),
             ];
         }
         $default = trim((string) $this->config->get('default_repo', ''));
@@ -127,7 +136,7 @@ final class App
         }
     }
 
-    /** @return array<string,array{id:string,name:string,description:string,url:string,slug:string}> */
+    /** @return array<string,array{id:string,name:string,description:string,url:string,slug:string,fingerprint:string,website:string,badge:string}> */
     public function repos(): array
     {
         return $this->repos;
@@ -141,7 +150,7 @@ final class App
     /**
      * 按源 ID、配置中的源地址或缓存 slug 查找已配置的源；空字符串返回默认源。
      *
-     * @return array{id:string,name:string,description:string,url:string,slug:string}|null
+     * @return array{id:string,name:string,description:string,url:string,slug:string,fingerprint:string,website:string,badge:string}|null
      */
     public function findRepo(string $identifier = ''): ?array
     {

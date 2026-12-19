@@ -16,6 +16,7 @@ use FdroidWeb\Repo\RepoFetcher;
  *   GET  /                              首页：源地址输入 + 最近/已保存源
  *   GET  /source?repo=<源 ID>            源总览：源信息、统计、分类/抗特性 facet、全部应用
  *   GET  /source/app?repo=<源 ID>&id=<包名> 应用详情
+ *   GET  /import?repo=<源 ID>            快速导入：302 到 fdroidrepos:// 深链
  *   GET  /search?repo=<源 ID>&q=<关键词> 站内搜索（也可在 /source 上带 q）
  *   GET  /api/repo?url=                 源信息 + 统计（JSON）
  *   GET  /api/packages?url=&q=&...      包列表（JSON）
@@ -43,6 +44,7 @@ final class Router
         $r('GET', '#^/$#', 'PageController', 'home');
         $r('GET', '#^/source/?$#', 'PageController', 'repo');
         $r('GET', '#^/source/app/?$#', 'PageController', 'app');
+        $r('GET', '#^/import/?$#', 'PageController', 'import');
         $r('GET', '#^/search/?$#', 'PageController', 'search');
         $r('GET', '#^/api/repo/?$#', 'ApiController', 'repo');
         $r('GET', '#^/api/packages/?$#', 'ApiController', 'packages');
@@ -87,6 +89,8 @@ final class Router
             $this->view->addGlobal('locales', $this->app->i18n->availableLocales());
             $this->view->addGlobal('current_path', $req->path);
             $this->view->addGlobal('current_query', $req->query);
+            $this->view->addGlobal('configured_repos', $this->app->repos());
+            $this->view->addGlobal('default_repo_key', $this->app->defaultRepoId());
 
             $effectiveMethod = $req->method === 'HEAD' ? 'GET' : $req->method;
             foreach ($this->routes as $route) {

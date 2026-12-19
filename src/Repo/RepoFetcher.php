@@ -441,15 +441,27 @@ final class RepoFetcher
         return $info;
     }
 
-    /** icon 字段是 "语言 => 文件对象" 映射；挑一个用于展示（保留整表供详情页按语言选） */
+    /**
+     * icon 字段通常是 "语言 => 文件对象" 映射；也兼容直接是路径字符串或单个文件对象。
+     * 保留整表供详情页按语言选。
+     */
     public static function localizeIcon(mixed $icon): array
     {
+        if (is_string($icon) && trim($icon) !== '') {
+            return ['en-US' => ['name' => trim($icon)]];
+        }
+        if (!is_array($icon)) {
+            return [];
+        }
+        if (isset($icon['name']) && is_string($icon['name']) && trim($icon['name']) !== '') {
+            return ['en-US' => $icon];
+        }
         $out = [];
-        if (is_array($icon)) {
-            foreach ($icon as $lang => $file) {
-                if (is_array($file) && isset($file['name']) && is_string($file['name'])) {
-                    $out[(string) $lang] = $file;
-                }
+        foreach ($icon as $lang => $file) {
+            if (is_string($file) && trim($file) !== '') {
+                $out[(string) $lang] = ['name' => trim($file)];
+            } elseif (is_array($file) && isset($file['name']) && is_string($file['name']) && trim($file['name']) !== '') {
+                $out[(string) $lang] = $file;
             }
         }
         return $out;

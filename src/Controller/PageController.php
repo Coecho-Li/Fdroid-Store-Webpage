@@ -15,10 +15,14 @@ final class PageController extends BaseController
 {
     public function home(array $m): \FdroidWeb\Http\Response
     {
+        $default = $this->app->defaultRepoId();
+        if ($default !== null) {
+            return \FdroidWeb\Http\Response::redirect('/source?repo=' . rawurlencode($default), 302);
+        }
         return $this->html('home', [
             'title' => $this->app->i18n->t('F-Droid 源浏览器'),
-            'repos' => $this->configuredRepos(),
-            'default_repo_id' => $this->app->defaultRepoId(),
+            'repos' => [],
+            'default_repo_id' => null,
         ]);
     }
 
@@ -50,13 +54,26 @@ final class PageController extends BaseController
         $localized = $this->localizeItems($result['items'], $preferred);
 
         $repoName = $info->nameFor($preferred);
+        $repoCfg = $resolved['repo'];
+        $facts = $this->repoFacts($info);
+        $facts['repo_id'] = $repoCfg['id'] ?? '';
+        $facts['configured_url'] = $repoCfg['url'] ?? '';
+        $facts['fingerprint'] = $repoCfg['fingerprint'] ?? '';
+        $facts['website'] = $repoCfg['website'] ?? '';
+        $facts['badge'] = $repoCfg['badge'] ?? '';
+        $repoIcon = Indexer::iconEntry($info->icon, $preferred);
+        $fdroidUrl = $this->fdroidReposLink($repoCfg);
+        $importUrl = $this->absoluteUrl('/import?repo=' . rawurlencode((string) ($repoCfg['id'] ?? '')));
         $title = $result['q'] !== '' ? $this->app->i18n->t('“{q}”的搜索结果', ['q' => $result['q']]) : $repoName;
         return $this->html('repo', $this->pageContext([
             'title' => $title,
             'repo_name' => $repoName,
             'repo_desc' => $info->descriptionFor($preferred),
+            'repo_icon' => $repoIcon,
+            'fdroid_url' => $fdroidUrl,
+            'import_url' => $importUrl,
             'info' => $info,
-            'facts' => $this->repoFacts($info),
+            'facts' => $facts,
             'facets' => $facets,
             'result' => $result,
             'items' => $localized,
@@ -115,7 +132,7 @@ final class PageController extends BaseController
     public function search(array $m): \FdroidWeb\Http\Response
     {
         $q = (string) ($this->req->query('q') ?? '');
-        if ($this->repoIdentifier() === '' && ($q === '' || $this->app->defaultRepoId() === null)) {
+        if ($this->repoIdentifier() === '' && $this->app->defaultRepoId() === null) {
             return $this->html('search_landing', $this->pageContext([
                 'title' => $this->app->i18n->t('搜索'),
                 'q' => $q,
@@ -123,6 +140,23 @@ final class PageController extends BaseController
             ]));
         }
         return $this->repo($m);
+    }
+
+    /** 快速导入源：302 跳转到 F-Droid 客户端的 fdroidrepos:// 深链。 */
+    public function import(array $m): \FdroidWeb\Http\Response
+    {
+        $repo = $this->app->findRepo($this->repoIdentifier());
+        if ($repo === null) {
+            if ($this->app->repos() === []) {
+                throw new AppException('未配置 F-Droid 源', 503, '请在 config/config.php 的 repos 中添加至少一个源地址');
+            }
+            throw AppException::badRequest('未配置的源地址', '请从 config/config.php 的 repos 中选择已配置的源');
+        }
+        $link = $this->fdroidReposLink($repo);
+        if ($link === '') {
+            throw AppException::badRequest('源地址格式无效');
+        }
+        return \FdroidWeb\Http\Response::redirect($link, 302);
     }
 
     public function opensearch(array $m): \FdroidWeb\Http\Response
@@ -599,6 +633,35 @@ final class PageController extends BaseController
             ];
         }
         return $out;
+    }
+
+    private function absoluteUrl(string $path): string
+    {
+        $base = $this->app->baseUrl($_SERVER);
+        return rtrim($base, '/') . '/' . ltrim($path, '/');
+    }
+
+    /**
+     * 生成 F-Droid 客户端的“添加源”深链：fdroidrepos://host/path?fingerprint=...
+     * 配置中提供 fingerprint 时会附带签名证书指纹。
+     *
+     * @param array<string,mixed> $repo
+     */
+    private function fdroidReposLink(array $repo): string
+    {
+        $url = (string) ($repo['url'] ?? '');
+        $parts = parse_url($url);
+        if (!is_array($parts) || empty($parts['host'])) {
+            return '';
+        }
+        $host = (string) $parts['host'] . (isset($parts['port']) ? ':' . (int) $parts['port'] : '');
+        $path = isset($parts['path']) && is_string($parts['path']) ? $parts['path'] : '';
+        $link = 'fdroidrepos://' . $host . $path;
+        $fingerprint = (string) ($repo['fingerprint'] ?? '');
+        if ($fingerprint !== '') {
+            $link .= '?fingerprint=' . rawurlencode($fingerprint);
+        }
+        return $link;
     }
 
     /**

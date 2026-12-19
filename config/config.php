@@ -13,7 +13,13 @@ return [
     'repos' => [
         'tuna' => [
             'name' => 'F-Droid（清华 TUNA 镜像）',
+            'description' => '由组织维护的 F-Droid 官方应用源（此处填写展示用的名称与简介）。',
             'url' => 'https://mirrors.tuna.tsinghua.edu.cn/fdroid/repo',
+            // 可选：F-Droid 源签名证书 SHA-256 指纹，用于生成 fdroidrepos:// 快速导入链接
+            // 'fingerprint' => 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+            // 可选：展示在源页面的官网链接与自定义徽标（默认显示“官方源”）
+            // 'website' => 'https://example.org/',
+            // 'badge' => '官方源',
         ],
         // 'official' => [
         //     'name' => 'F-Droid 官方源',

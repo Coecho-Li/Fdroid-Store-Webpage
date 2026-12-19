@@ -18,6 +18,7 @@ final class MediaCache
         private int $timeout = 12,
         private bool $allowRemote = true,
         private int $maxBytes = 8 * 1024 * 1024,
+        private ?string $userAgent = null,
     ) {}
 
     /**
@@ -46,7 +47,7 @@ final class MediaCache
         if (!$this->allowRemote) {
             return null;
         }
-        $http = new HttpClient($this->timeout, 'FdroidStoreWeb/1.0', $this->maxBytes);
+        $http = new HttpClient($this->timeout, $this->userAgent ?? 'FdroidStoreWeb/1.0', $this->maxBytes);
         try {
             $url = HttpClient::validateUrl($url);
         } catch (\Throwable) {
@@ -87,6 +88,9 @@ final class MediaCache
         }
         if (str_starts_with($bytes, 'BM')) {
             return 'image/bmp';
+        }
+        if (str_starts_with($bytes, "\x00\x00\x01\x00") || str_starts_with($bytes, "\x00\x00\x02\x00")) {
+            return 'image/x-icon';
         }
         // AVIF/HEIC 等：ftyp box
         if (substr($bytes, 4, 4) === 'ftyp') {

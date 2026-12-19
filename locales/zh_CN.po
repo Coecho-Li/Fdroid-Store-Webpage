@@ -29,8 +29,8 @@ msgstr "APK SHA-256"
 msgid "F-Droid 源浏览器"
 msgstr "F-Droid 源浏览器"
 
-msgid "F-Droid 源浏览器 · 只读浏览任意 V2 索引 · 数据来自所填源的 index-v2.json"
-msgstr "F-Droid 源浏览器 · 只读浏览任意 V2 索引 · 数据来自所填源的 index-v2.json"
+msgid "F-Droid 源浏览器 · 只读展示 V2 索引 · 数据来自所配置的源"
+msgstr "F-Droid 源浏览器 · 只读展示 V2 索引 · 数据来自所配置的源"
 
 msgid "index-v2.json 格式无效：缺少 packages 或 JSON 解析失败"
 msgstr "index-v2.json 格式无效：缺少 packages 或 JSON 解析失败"
@@ -52,13 +52,6 @@ msgstr "TV 横幅"
 
 msgid "Web 基地址"
 msgstr "Web 基地址"
-
-msgid "{count} 个应用"
-msgstr "{count} 个应用"
-
-msgid "{count} 个源"
-msgid_plural "{count} 个源"
-msgstr[0] "{count} 个源"
 
 msgid "{count} 个版本"
 msgid_plural "{count} 个版本"
@@ -88,9 +81,6 @@ msgstr "主镜像"
 msgid "仅支持 http/https 源地址"
 msgstr "仅支持 http/https 源地址"
 
-msgid "从配置文件中选择 F-Droid 源，自动解析 index-v2.json，浏览源信息、全部应用与详情。"
-msgstr "从配置文件中选择 F-Droid 源，自动解析 index-v2.json，浏览源信息、全部应用与详情。"
-
 msgid "仓库地址（address）"
 msgstr "仓库地址（address）"
 
@@ -114,9 +104,6 @@ msgstr "全部"
 
 msgid "全部分类"
 msgstr "全部分类"
-
-msgid "全部应用"
-msgstr "全部应用"
 
 msgid "共 {count} 个应用"
 msgstr "共 {count} 个应用"
@@ -142,9 +129,6 @@ msgstr "切换"
 msgid "刷新"
 msgstr "刷新"
 
-msgid "功能"
-msgstr "功能"
-
 msgid "包含所选"
 msgstr "包含所选"
 
@@ -159,9 +143,6 @@ msgstr "发布于 {date}"
 
 msgid "发布渠道"
 msgstr "发布渠道"
-
-msgid "只看 JSON"
-msgstr "只看 JSON"
 
 msgid "只看没有任何抗特性的应用"
 msgstr "只看没有任何抗特性的应用"
@@ -178,26 +159,26 @@ msgstr "名称"
 msgid "名称、包名、摘要、描述…"
 msgstr "名称、包名、摘要、描述…"
 
-msgid "图标、截图、描述、权限、签名者、SDK 版本、APK 下载链接。"
-msgstr "图标、截图、描述、权限、签名者、SDK 版本、APK 下载链接。"
-
 msgid "在 Web 上查看"
 msgstr "在 Web 上查看"
-
-msgid "地址"
-msgstr "地址"
 
 msgid "复制包名"
 msgstr "复制包名"
 
-msgid "多语言"
-msgstr "多语言"
+msgid "复制导入链接"
+msgstr "复制导入链接"
+
+msgid "复制源地址"
+msgstr "复制源地址"
+
+msgid "官方源"
+msgstr "官方源"
+
+msgid "官方网站"
+msgstr "官方网站"
 
 msgid "宣传图"
 msgstr "宣传图"
-
-msgid "尚未抓取"
-msgstr "尚未抓取"
 
 msgid "尚未配置 F-Droid 源"
 msgstr "尚未配置 F-Droid 源"
@@ -207,12 +188,6 @@ msgstr "已复制"
 
 msgid "已更新"
 msgstr "已更新"
-
-msgid "已配置的源"
-msgstr "已配置的源"
-
-msgid "带抗特性"
-msgstr "带抗特性"
 
 msgid "应用不存在"
 msgstr "应用不存在"
@@ -241,6 +216,12 @@ msgstr "当前环境禁止远程抓取索引且本地无缓存"
 msgid "当前语言：{lang}"
 msgstr "当前语言：{lang}"
 
+msgid "快速导入到 F-Droid"
+msgstr "快速导入到 F-Droid"
+
+msgid "快速导入链接"
+msgstr "快速导入链接"
+
 msgid "截图"
 msgstr "截图"
 
@@ -255,12 +236,6 @@ msgstr "手表截图"
 
 msgid "找到 {count} 个与“{q}”匹配的应用"
 msgstr "找到 {count} 个与“{q}”匹配的应用"
-
-msgid "抓取于 {date}"
-msgstr "抓取于 {date}"
-
-msgid "抓取时间"
-msgstr "抓取时间"
 
 msgid "抗特性"
 msgstr "抗特性"
@@ -279,9 +254,6 @@ msgstr "搜索"
 
 msgid "搜索 F-Droid 源内的应用"
 msgstr "搜索 F-Droid 源内的应用"
-
-msgid "搜索、分类、抗特性、许可证、排序与分页，一应俱全。"
-msgstr "搜索、分类、抗特性、许可证、排序与分页，一应俱全。"
 
 msgid "搜索中…"
 msgstr "搜索中…"
@@ -355,8 +327,8 @@ msgstr "没有匹配的应用"
 msgid "没有匹配的建议"
 msgstr "没有匹配的建议"
 
-msgid "浏览该源"
-msgstr "浏览该源"
+msgid "浏览 F-Droid 源的应用列表与应用详情"
+msgstr "浏览 F-Droid 源的应用列表与应用详情"
 
 msgid "清除筛选"
 msgstr "清除筛选"
@@ -376,6 +348,9 @@ msgstr "源地址格式无效"
 msgid "源浏览器"
 msgstr "源浏览器"
 
+msgid "点击后自动打开 F-Droid 并添加此源；也可复制到手机浏览器打开。"
+msgstr "点击后自动打开 F-Droid 并添加此源；也可复制到手机浏览器打开。"
+
 msgid "点击复制"
 msgstr "点击复制"
 
@@ -394,12 +369,6 @@ msgstr "特色图片：{name}"
 msgid "界面语言"
 msgstr "界面语言"
 
-msgid "界面语言可切换，并优先显示应用的本地化名称和简介。"
-msgstr "界面语言可切换，并优先显示应用的本地化名称和简介。"
-
-msgid "直接读取源的 entry.json 与 index-v2.json，校验 sha256，无需数据库。"
-msgstr "直接读取源的 entry.json 与 index-v2.json，校验 sha256，无需数据库。"
-
 msgid "相关度"
 msgstr "相关度"
 
@@ -412,6 +381,9 @@ msgstr "筛选"
 msgid "签名者 SHA-256"
 msgstr "签名者 SHA-256"
 
+msgid "签名证书指纹"
+msgstr "签名证书指纹"
+
 msgid "索引 SHA-256"
 msgstr "索引 SHA-256"
 
@@ -420,9 +392,6 @@ msgstr "索引体积"
 
 msgid "索引地址"
 msgstr "索引地址"
-
-msgid "索引时间"
-msgstr "索引时间"
 
 msgid "索引校验失败：index-v2.json 的 sha256 与 entry.json 不一致"
 msgstr "索引校验失败：index-v2.json 的 sha256 与 entry.json 不一致"
@@ -454,20 +423,11 @@ msgstr "试试更换关键词、清除筛选条件，或确认该源是否包含
 msgid "该应用没有提供描述。"
 msgstr "该应用没有提供描述。"
 
-msgid "详情信息"
-msgstr "详情信息"
-
 msgid "请在 config/config.php 的 repos 中添加至少一个源地址，然后刷新页面。"
 msgstr "请在 config/config.php 的 repos 中添加至少一个源地址，然后刷新页面。"
 
-msgid "请选择已配置的 F-Droid 源，或直接在源页面中搜索应用。"
-msgstr "请选择已配置的 F-Droid 源，或直接在源页面中搜索应用。"
-
 msgid "跳到主要内容"
 msgstr "跳到主要内容"
-
-msgid "输入任意 F-Droid 源地址，浏览源信息、包列表与应用详情"
-msgstr "输入任意 F-Droid 源地址，浏览源信息、包列表与应用详情"
 
 msgid "返回首页"
 msgstr "返回首页"
@@ -477,6 +437,9 @@ msgstr "远程刷新失败，显示的是旧缓存"
 
 msgid "退出该模式"
 msgstr "退出该模式"
+
+msgid "选择源"
+msgstr "选择源"
 
 msgid "重新从源下载索引并校验 sha256"
 msgstr "重新从源下载索引并校验 sha256"
@@ -493,6 +456,9 @@ msgstr "镜像"
 msgid "问题追踪"
 msgstr "问题追踪"
 
+msgid "需要先在配置文件中添加源地址"
+msgstr "需要先在配置文件中添加源地址"
+
 msgid "面包屑导航"
 msgstr "面包屑导航"
 
@@ -504,6 +470,3 @@ msgstr "首选签名者"
 
 msgid "首页"
 msgstr "首页"
-
-msgid "默认"
-msgstr "默认"

@@ -249,8 +249,14 @@ final class ApiController extends BaseController
         $loc = Indexer::localizeMetadata($meta, $preferred);
         $icon = $item['icon'] ?? null;
         $iconUrl = null;
-        if (is_array($icon) && isset($icon['name'], $item['iconUrlBase'])) {
-            $iconUrl = $item['iconUrlBase'] . '/' . ltrim((string) $icon['name'], '/');
+        if (is_array($icon) && isset($icon['name']) && is_string($icon['name'])) {
+            $iconName = trim($icon['name']);
+            $iconBase = (string) ($ref->repoInfo()->indexBase ?? '');
+            if (preg_match('#^https?://#i', $iconName)) {
+                $iconUrl = $iconName;
+            } elseif ($iconBase !== '') {
+                $iconUrl = $iconBase . '/' . ltrim($iconName, '/');
+            }
         }
         return [
             'id' => $id,
@@ -300,17 +306,15 @@ final class ApiController extends BaseController
             ];
         }
         usort($vlist, static fn($a, $b) => $b['versionCode'] <=> $a['versionCode']);
-        $iconMap = RepoFetcher::localizeIcon($meta['icon'] ?? []);
+        $iconEntry = Indexer::iconEntry($meta['icon'] ?? [], $preferred);
         $iconUrl = null;
-        foreach ($preferred as $p) {
-            if (isset($iconMap[$p]['name'])) {
-                $iconUrl = $base . '/' . ltrim((string) $iconMap[$p]['name'], '/');
-                break;
+        if (is_array($iconEntry) && isset($iconEntry['name']) && is_string($iconEntry['name'])) {
+            $iconName = trim($iconEntry['name']);
+            if (preg_match('#^https?://#i', $iconName)) {
+                $iconUrl = $iconName;
+            } elseif ($base !== '') {
+                $iconUrl = $base . '/' . ltrim($iconName, '/');
             }
-        }
-        if ($iconUrl === null && $iconMap !== []) {
-            $first = reset($iconMap);
-            $iconUrl = is_array($first) && isset($first['name']) ? $base . '/' . ltrim((string) $first['name'], '/') : null;
         }
         return [
             'id' => $id,

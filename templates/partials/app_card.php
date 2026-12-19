@@ -8,11 +8,16 @@
 $icon = $item['icon'] ?? null;
 $base = $info->indexBase ?? '';
 $iconName = is_array($icon) && isset($icon['name']) ? (string) $icon['name'] : null;
-$iconRemote = ($iconName !== null && $base !== '') ? $base . '/' . ltrim($iconName, '/') : null;
+$iconRemote = null;
+if ($iconName !== null && $iconName !== '') {
+    $iconRemote = preg_match('#^https?://#i', $iconName)
+        ? $iconName
+        : (($base !== '') ? $base . '/' . ltrim($iconName, '/') : null);
+}
 $repoKey = isset($repo_key) && $repo_key !== '' ? (string) $repo_key : null;
 $repoSelector = $repoKey !== null ? ['repo' => $repoKey] : ['url' => (string) ($url ?? '')];
 $iconHref = $iconRemote !== null
-    ? $p . '/media?src=' . rawurlencode($iconRemote) . '&amp;fallback=1&amp;label=' . rawurlencode((string) $item['name'])
+    ? $p . '/media?' . http_build_query(['src' => $iconRemote, 'fallback' => '1', 'label' => (string) $item['name']])
     : $p . '/assets/img/app-placeholder.svg';
 $anti = [];
 foreach (($item['antiFeatures'] ?? []) as $af) {
@@ -23,7 +28,7 @@ $size = $item['size'] ?? null;
 ?>
 <li class="app-card">
   <a class="app-card-link" href="<?= $e($p) ?>/source/app?<?= $e(http_build_query($repoSelector + ['id' => (string) $item['id']])) ?>">
-    <img class="app-icon" src="<?= $e($iconHref) ?>" alt="" width="64" height="64" loading="lazy" decoding="async">
+    <img class="app-icon" src="<?= $e($iconHref) ?>" alt="" width="64" height="64" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='<?= $e($p) ?>/assets/img/app-placeholder.svg'">
     <div class="app-card-body">
       <div class="app-card-title">
         <span class="app-name"><?= $e($item['name']) ?></span>

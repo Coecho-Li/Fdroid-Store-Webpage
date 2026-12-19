@@ -52,6 +52,7 @@ abstract class BaseController
         return $extra + [
             'repo_url' => $selected['url'] ?? '',
             'repo_key' => $selected['id'] ?? '',
+            'current_repo_key' => $selected['id'] ?? '',
             'site_name' => $this->app->i18n->t('F-Droid 源浏览器'),
             'language_cookie' => I18n::COOKIE,
             'basePath' => '',

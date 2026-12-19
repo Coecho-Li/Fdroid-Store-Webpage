@@ -52,41 +52,86 @@ $ts = $facts['timestamp'];
 $fetched = $facts['fetched_at'];
 $repoTsIso = $facts['timestamp_iso'];
 $currentQs = static fn(array $overrides = []): array => array_merge($qsBase, $overrides);
+$repoIcon = $repo_icon ?? null;
+$repoIconName = is_array($repoIcon) && isset($repoIcon['name']) ? trim((string) $repoIcon['name']) : '';
+$repoIndexBase = (string) ($info->indexBase ?? '');
+$repoIconRemote = $repoIconName !== ''
+    ? (preg_match('#^https?://#i', $repoIconName) ? $repoIconName : ($repoIndexBase !== '' ? $repoIndexBase . '/' . ltrim($repoIconName, '/') : ''))
+    : '';
+$repoIconHref = $repoIconRemote !== ''
+    ? $p . '/media?' . http_build_query(['src' => $repoIconRemote, 'fallback' => '1', 'label' => $repo_name])
+    : '';
+$fdroidUrl = (string) ($fdroid_url ?? '');
+$importUrl = (string) ($import_url ?? '');
+$repoBadge = trim((string) ($facts['badge'] ?? ''));
+$repoWebsite = trim((string) ($facts['website'] ?? ''));
+$repoFingerprint = trim((string) ($facts['fingerprint'] ?? ''));
+$apiUrl = $p . '/api/repo?' . http_build_query($repoSelector + ['lang' => $lang]);
 ob_start();
 ?>
-<section class="repo-hero">
-  <div class="repo-hero-main">
-    <div class="repo-hero-title">
-      <h1><?= $e($repo_name) ?></h1>
-      <?php if ($from_cache): ?>
-        <span class="badge badge-cache" title="<?= $e($t('本次直接读取本地缓存；加 &refresh=1 可强制刷新')) ?>"><?= $e($t('缓存')) ?></span>
+<section class="repo-showcase panel">
+  <div class="repo-showcase-head">
+    <div class="repo-avatar">
+      <?php if ($repoIconHref !== ''): ?>
+        <img src="<?= $e($repoIconHref) ?>" alt="" width="96" height="96" decoding="async">
       <?php else: ?>
-        <span class="badge badge-fresh"><?= $e($t('已更新')) ?></span>
-      <?php endif; ?>
-      <?php if (!empty($stale)): ?>
-        <span class="badge badge-warn" title="<?= $e($t('远程刷新失败，显示的是旧缓存')) ?>"><?= $e($t('可能过期')) ?></span>
+        <span aria-hidden="true"><?= $e(mb_strtoupper(mb_substr($repo_name, 0, 1)) ?: 'F') ?></span>
       <?php endif; ?>
     </div>
-    <?php if (!empty($repo_desc)): ?><p class="repo-desc"><?= $e($repo_desc) ?></p><?php endif; ?>
-    <div class="repo-links">
-      <?php if (!empty($facts['address'])): ?>
-        <span class="kv"><span class="k"><?= $e($t('地址')) ?></span><code><?= $e($facts['address']) ?></code></span>
+    <div class="repo-showcase-main">
+      <div class="repo-eyebrow">
+        <span class="badge badge-official"><?= $e($repoBadge !== '' ? $repoBadge : $t('官方源')) ?></span>
+        <?php if ($from_cache): ?>
+          <span class="badge badge-cache" title="<?= $e($t('本次直接读取本地缓存；加 &refresh=1 可强制刷新')) ?>"><?= $e($t('缓存')) ?></span>
+        <?php else: ?>
+          <span class="badge badge-fresh"><?= $e($t('已更新')) ?></span>
+        <?php endif; ?>
+        <?php if (!empty($stale)): ?>
+          <span class="badge badge-warn" title="<?= $e($t('远程刷新失败，显示的是旧缓存')) ?>"><?= $e($t('可能过期')) ?></span>
+        <?php endif; ?>
+        <?php if (!empty($facts['timestamp'])): ?>
+          <span class="muted repo-updated"><?= $e($t('更新于 {date}', ['date' => gmdate('Y-m-d', (int) floor($ts / 1000))])) ?></span>
+        <?php endif; ?>
+      </div>
+      <h1><?= $e($repo_name) ?></h1>
+      <?php if (!empty($repo_desc)): ?><p class="repo-desc"><?= $e($repo_desc) ?></p><?php endif; ?>
+      <div class="repo-actions">
+        <?php if ($fdroidUrl !== ''): ?>
+          <a class="btn btn-primary btn-lg" href="<?= $e($fdroidUrl) ?>">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.2l3.6-3.6L17 11l-5 5-5-5 1.4-1.4L11 13.2V3h1zM5 19h14v2H5v-2z"/></svg>
+            <?= $e($t('快速导入到 F-Droid')) ?>
+          </a>
+        <?php endif; ?>
+        <?php if ($importUrl !== ''): ?>
+          <button class="btn" type="button" data-copy="<?= $e($importUrl) ?>"><?= $e($t('复制导入链接')) ?></button>
+        <?php endif; ?>
+        <button class="btn btn-ghost" type="button" data-copy="<?= $e($url) ?>"><?= $e($t('复制源地址')) ?></button>
+        <?php if ($repoWebsite !== ''): ?>
+          <a class="btn btn-ghost" href="<?= $e($repoWebsite) ?>" rel="noopener" target="_blank"><?= $e($t('官方网站')) ?></a>
+        <?php endif; ?>
+        <a class="btn btn-ghost btn-small" href="<?= $e($apiUrl) ?>"><?= $e($t('JSON')) ?></a>
+        <a class="btn btn-ghost btn-small" href="<?= $e($buildUrl(['refresh' => '1'])) ?>" title="<?= $e($t('重新从源下载索引并校验 sha256')) ?>"><?= $e($t('刷新')) ?></a>
+      </div>
+      <?php if ($importUrl !== ''): ?>
+        <div class="quick-import">
+          <span class="quick-import-label"><?= $e($t('快速导入链接')) ?></span>
+          <a class="quick-import-url" href="<?= $e($importUrl) ?>" rel="noopener"><?= $e($importUrl) ?></a>
+          <span class="muted quick-import-hint"><?= $e($t('点击后自动打开 F-Droid 并添加此源；也可复制到手机浏览器打开。')) ?></span>
+        </div>
       <?php endif; ?>
-      <?php if (!empty($facts['timestamp'])): ?>
-        <span class="kv"><span class="k"><?= $e($t('索引时间')) ?></span><time datetime="<?= $e($repoTsIso) ?>"><?= $e(gmdate('Y-m-d H:i', (int) floor($ts / 1000))) ?> UTC</time></span>
-      <?php endif; ?>
-      <?php if ($fetched): ?>
-        <span class="kv"><span class="k"><?= $e($t('抓取时间')) ?></span><time datetime="<?= $e(gmdate('c', (int) $fetched)) ?>"><?= $e(gmdate('Y-m-d H:i', (int) $fetched)) ?> UTC</time></span>
-      <?php endif; ?>
-      <a class="btn btn-small" href="<?= $e($buildUrl(['refresh' => '1'])) ?>" title="<?= $e($t('重新从源下载索引并校验 sha256')) ?>"><?= $e($t('刷新')) ?></a>
-      <a class="btn btn-small" href="<?= $e($p) ?>/api/repo?<?= $e(http_build_query($repoSelector + ['lang' => $lang])) ?>"><?= $e($t('JSON')) ?></a>
+      <div class="repo-address-row">
+        <code class="repo-address"><?= $e($url) ?></code>
+        <?php if ($repoFingerprint !== ''): ?>
+          <span class="repo-fingerprint" title="<?= $e($t('签名证书指纹')) ?>">SHA-256: <code><?= $e($repoFingerprint) ?></code></span>
+        <?php endif; ?>
+      </div>
     </div>
   </div>
-  <dl class="stat-grid">
-    <div class="stat"><dt><?= $e($t('应用数')) ?></dt><dd><?= $e(number_format((int) $facets['total'])) ?></dd></div>
-    <div class="stat"><dt><?= $e($t('分类')) ?></dt><dd><?= $e(count($facets['categories'])) ?></dd></div>
-    <div class="stat"><dt><?= $e($t('带抗特性')) ?></dt><dd><?= $e(number_format((int) $facets['withAnti'])) ?></dd></div>
-    <div class="stat"><dt><?= $e($t('索引体积')) ?></dt><dd><?= $e(isset($facts['index_size']) && $facts['index_size'] ? \FdroidWeb\Core\Filesystem::humanSize((int) $facts['index_size']) : '—') ?></dd></div>
+  <dl class="repo-stats">
+    <div><dt><?= $e($t('应用数')) ?></dt><dd><?= $e(number_format((int) $facets['total'])) ?></dd></div>
+    <div><dt><?= $e($t('分类')) ?></dt><dd><?= $e(count($facets['categories'])) ?></dd></div>
+    <div><dt><?= $e($t('最近更新')) ?></dt><dd><?= $e($ts ? gmdate('Y-m-d', (int) floor($ts / 1000)) : '—') ?></dd></div>
+    <div><dt><?= $e($t('索引体积')) ?></dt><dd><?= $e(isset($facts['index_size']) && $facts['index_size'] ? \FdroidWeb\Core\Filesystem::humanSize((int) $facts['index_size']) : '—') ?></dd></div>
   </dl>
 </section>
 
