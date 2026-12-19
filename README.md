@@ -81,12 +81,8 @@ php bin/update.php tuna
 # 以 www-data 身份执行（与 cron 一致）
 sudo -u www-data php8.5 bin/update.php
 
-# 安装每小时自动更新的 crontab（root 执行）
-sudo mkdir -p /srv/Fdroid-Store-Webpage/storage/logs
-sudo chown -R coecho:www-data /srv/Fdroid-Store-Webpage/storage
-sudo chmod -R g+rwX /srv/Fdroid-Store-Webpage/storage
-
-# 方式一：直接编辑 www-data 的 crontab
+# 安装每小时自动更新的 crontab（root 执行；项目目录已归 www-data 所有，无需再 chown）
+sudo -u www-data mkdir -p /srv/Fdroid-Store-Webpage/storage/logs
 sudo crontab -u www-data -e
 # 在编辑器中加入这一行：
 # 0 * * * * /usr/bin/php8.5 /srv/Fdroid-Store-Webpage/bin/update.php >> /srv/Fdroid-Store-Webpage/storage/logs/update.log 2>&1
@@ -128,11 +124,10 @@ sudo nginx -t && sudo systemctl reload nginx
 sudo cp deploy/php-fpm-99-fdroid-web.ini /etc/php/8.5/fpm/conf.d/99-fdroid-web.ini
 sudo systemctl restart php8.5-fpm
 
-# 3) 权限：www-data 需要能读项目、能写 storage/
-sudo chown -R coecho:www-data /srv/Fdroid-Store-Webpage/storage
-sudo chmod -R g+rwX /srv/Fdroid-Store-Webpage/storage
-# 确保目录/文件对其他用户可读可进入（若部署后 403 再检查）
-sudo chmod -R o+rX /srv/Fdroid-Store-Webpage
+# 3) 权限：如果整个项目目录已归 www-data 所有，可直接跳过；
+#    否则让 www-data 能写 storage/ 并读取项目：
+# sudo chown -R www-data:www-data /srv/Fdroid-Store-Webpage
+# sudo chmod -R u+rwX,go+rX /srv/Fdroid-Store-Webpage
 ```
 
 如果服务器上的仓库还没有 `deploy/` 目录，先在 `/srv/Fdroid-Store-Webpage` 中
