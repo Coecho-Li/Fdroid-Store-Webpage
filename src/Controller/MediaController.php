@@ -22,7 +22,7 @@ final class MediaController extends BaseController
         $cache = $this->app->media->get($src);
         if ($cache === null) {
             if ($fallback) {
-                return Response::text(MediaCache::placeholderSvg($label), 200, 'image/svg+xml', ['Cache-Control' => 'public, max-age=3600']);
+                return Response::text(MediaCache::placeholderSvg($label), 200, 'image/svg+xml', ['Cache-Control' => 'no-store']);
             }
             return Response::notFound('image not available');
         }
