@@ -88,8 +88,9 @@ final class Router
             $this->view->addGlobal('current_path', $req->path);
             $this->view->addGlobal('current_query', $req->query);
 
+            $effectiveMethod = $req->method === 'HEAD' ? 'GET' : $req->method;
             foreach ($this->routes as $route) {
-                if ($route['method'] !== $req->method || !preg_match($route['pattern'], $req->path, $m)) {
+                if ($route['method'] !== $effectiveMethod || !preg_match($route['pattern'], $req->path, $m)) {
                     continue;
                 }
                 [$controller, $action] = $route['handler'];
@@ -98,6 +99,9 @@ final class Router
                 $response = $instance->$action($m);
                 if ($cookie !== null && $this->isHtml($response)) {
                     $response = $response->withHeader('Set-Cookie', $cookie);
+                }
+                if ($req->method === 'HEAD') {
+                    return new Response('', $response->status, $response->headers);
                 }
                 return $response;
             }
@@ -110,6 +114,9 @@ final class Router
         }
         if ($cookie !== null && $this->isHtml($response)) {
             $response = $response->withHeader('Set-Cookie', $cookie);
+        }
+        if ($req->method === 'HEAD') {
+            $response = new Response('', $response->status, $response->headers);
         }
         return $response;
     }

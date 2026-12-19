@@ -313,6 +313,11 @@ if (section('http: fixture server end-to-end')) {
     // home
     $r = $get('/', [], ['accept' => 'text/html']);
     T::eq($r->status, 200, 'home: 200');
+    $rHead = $kernel->handle(new Request('HEAD', '/', [], ['accept' => 'text/html'], []));
+    T::eq($rHead->status, 200, 'home: HEAD 200');
+    T::eq($rHead->body, '', 'home: HEAD empty body');
+    $rHead = $kernel->handle(new Request('HEAD', '/source', [], ['accept' => 'text/html'], []));
+    T::eq($rHead->status, 200, 'source: HEAD 200');
     T::contains($r->body, 'data-repo-id="fixture"', 'home: configured repo listed');
     T::notContains($r->body, 'id="repo-url"', 'home: no arbitrary URL input');
     T::contains($r->body, 'lang-select', 'home: language selector');
