@@ -16,8 +16,8 @@ F-Droid 源地址后，自动读取该源的 `entry.json` / `index-v2.json`，�
 | 页面 | 地址 | 说明 |
 | --- | --- | --- |
 | 首页 | `/` | 列出 `config/config.php` 中配置的 F-Droid 源 |
-| 源总览 | `/repo?repo=<源 ID>`（省略时用默认源） | 源信息、统计、分类 / 抗特性 / 许可证筛选、排序、分页、全部应用 |
-| 应用详情 | `/repo/app?repo=<源 ID>&id=<包名>` | 本地化简介与描述、截图、宣传图、版本历史、权限、签名者、抗特性、捐赠/源码链接 |
+| 源总览 | `/source?repo=<源 ID>`（省略时用默认源） | 源信息、统计、分类 / 抗特性 / 许可证筛选、排序、分页、全部应用 |
+| 应用详情 | `/source/app?repo=<源 ID>&id=<包名>` | 本地化简介与描述、截图、宣传图、版本历史、权限、签名者、抗特性、捐赠/源码链接 |
 | 搜索 | `/search?repo=<源 ID>&q=<关键词>` | 站内搜索 |
 | 自动补全 | `/api/suggest?repo=<源 ID>&q=<前缀>` | 输入框建议 |
 | JSON API | `/api/repo`、`/api/packages`、`/api/package`、`/api/meta` 等 | 只读 JSON 接口 |
@@ -63,12 +63,16 @@ php -S 127.0.0.1:8080 -t public public/index.php
 ```
 
 3. 打开 `http://127.0.0.1:8080/`，首页会列出配置的源；点击即可进入
-   `/repo?repo=tuna`。省略 `repo` 参数访问 `/repo`、`/repo/app?id=<包名>`、
+   `/source?repo=tuna`。省略 `repo` 参数访问 `/source`、`/source/app?id=<包名>`、
    `/api/repo` 时使用 `default_repo`（未设置时使用 `repos` 的第一个源）。
 
 首次访问会下载对应源的 `entry.json` 与 `index-v2.json` 到 `storage/repos/<slug>/`
 并校验 SHA-256；之后从本地缓存读取。缓存过期后仍可离线展示，带 `?refresh=1` 会强制刷新。
 兼容形式 `?url=<配置内的源地址>` 也可以定位到同一个已配置源，但不在配置中的地址会被拒绝（400）。
+
+> 站点页面路由使用 `/source` 与 `/source/app`，**不占用 `/repo/` 路径**，避免与
+> F-Droid 镜像源自身可能使用的 `/repo/` 路径冲突；抓取索引时仍会自动探测源地址下的
+> `/repo/`、`/fdroid/repo/` 等常见子路径。
 
 ### 生产部署示例（nginx + php-fpm）
 

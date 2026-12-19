@@ -9,7 +9,7 @@ return [
     'app_version' => '1.0.0',
 
     // 允许浏览的 F-Droid 源（网页端不提供任意地址输入，只在配置文件中声明）。
-    // 键名是源 ID（用于 /repo?repo=<ID>），值可以是地址字符串或 ['name'=>..., 'description'=>..., 'url'=>...]。
+    // 键名是源 ID（用于 /source?repo=<ID>），值可以是地址字符串或 ['name'=>..., 'description'=>..., 'url'=>...]。
     'repos' => [
         'tuna' => [
             'name' => 'F-Droid（清华 TUNA 镜像）',

@@ -87,7 +87,7 @@ final class PageController extends BaseController
         $ref = $resolved['ref'];
         $pkgId = (string) ($this->req->query('id') ?? '');
         if ($pkgId === '') {
-            throw AppException::badRequest('缺少包名', '示例：/repo/app?repo=<源 ID>&id=org.fdroid.fdroid');
+            throw AppException::badRequest('缺少包名', '示例：/source/app?repo=<源 ID>&id=org.fdroid.fdroid');
         }
         $pkg = $ref->package($pkgId);
         if ($pkg === null) {
@@ -130,7 +130,7 @@ final class PageController extends BaseController
         $base = $this->app->baseUrl($_SERVER);
         $name = 'F-Droid Store Web';
         $defaultRepo = $this->app->defaultRepoId();
-        $searchUrl = $base . '/repo?' . ($defaultRepo !== null ? 'repo=' . rawurlencode($defaultRepo) . '&' : '') . 'q={searchTerms}';
+        $searchUrl = $base . '/source?' . ($defaultRepo !== null ? 'repo=' . rawurlencode($defaultRepo) . '&' : '') . 'q={searchTerms}';
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
             . '<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">' . "\n"
             . '  <ShortName>' . \FdroidWeb\Core\App::e($name) . '</ShortName>' . "\n"

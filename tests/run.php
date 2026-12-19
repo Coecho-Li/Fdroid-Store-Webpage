@@ -318,9 +318,9 @@ if (section('http: fixture server end-to-end')) {
     T::contains($r->body, 'lang-select', 'home: language selector');
     T::contains($r->body, 'zh_CN', 'home: zh_CN option listed');
 
-    // /repo downloads fixture, verifies sha256, builds catalog
+    // /source downloads fixture, verifies sha256, builds catalog
     $start = microtime(true);
-    $r = $get('/repo', ['url' => $fixtureBase], ['accept' => 'text/html']);
+    $r = $get('/source', ['url' => $fixtureBase], ['accept' => 'text/html']);
     T::eq($r->status, 200, 'repo: 200 (got ' . $r->status . ' ' . substr(strip_tags($r->body), 0, 200) . ')');
     T::contains($r->body, 'Example Test Repo', 'repo: repo name rendered');
     T::contains($r->body, 'Example Notes', 'repo: app name rendered');
@@ -328,25 +328,25 @@ if (section('http: fixture server end-to-end')) {
     T::contains($r->body, 'org.example.notes', 'repo: app id rendered');
     T::contains($r->body, '/media?src=' . rawurlencode($fixtureBase . '/org.example.notes/en-US/icon.png'), 'repo: icon proxied through /media');
     T::ok(is_file($tmpRoot . '/app-data/repos/' . RepoFetcher::slugFor($fixtureBase) . '/index.json'), 'repo: index cached on disk');
-    T::ok(($r2 = $get('/repo', ['url' => $fixtureBase]))->status === 200 && str_contains($r2->body, 'badge-cache'), 'repo: second load from cache');
+    T::ok(($r2 = $get('/source', ['url' => $fixtureBase]))->status === 200 && str_contains($r2->body, 'badge-cache'), 'repo: second load from cache');
     $took = microtime(true) - $start;
     T::ok($took < 5, 'repo: fast enough (' . round($took, 2) . 's)');
 
     // search/filter via page
-    $r = $get('/repo', ['url' => $fixtureBase, 'q' => 'note']);
+    $r = $get('/source', ['url' => $fixtureBase, 'q' => 'note']);
     T::contains($r->body, '找到 1 个与“note”匹配的应用', 'repo: search q=note shows 1 result');
-    $r = $get('/repo', ['url' => $fixtureBase, 'category' => 'Games']);
+    $r = $get('/source', ['url' => $fixtureBase, 'category' => 'Games']);
     T::contains($r->body, '共 1 个应用', 'repo: category filter count');
     T::contains($r->body, 'Example Action Game', 'repo: category filter result');
-    $r = $get('/repo', ['url' => $fixtureBase, 'anti_mode' => 'clean']);
+    $r = $get('/source', ['url' => $fixtureBase, 'anti_mode' => 'clean']);
     T::contains($r->body, '共 2 个应用', 'repo: clean mode count 2');
     T::notContains($r->body, 'Example Action Game', 'repo: clean mode excludes Ads app');
-    $r = $get('/repo', ['url' => $fixtureBase, 'sort' => 'name', 'per_page' => 2, 'page' => 2]);
+    $r = $get('/source', ['url' => $fixtureBase, 'sort' => 'name', 'per_page' => 2, 'page' => 2]);
     T::contains($r->body, 'class="pagination"', 'repo: pagination rendered');
     T::contains($r->body, 'page=3', 'repo: pagination links pages');
 
     // locale switch via query & cookie
-    $r = $get('/repo', ['url' => $fixtureBase, 'lang' => 'zh-CN'], ['accept' => 'text/html']);
+    $r = $get('/source', ['url' => $fixtureBase, 'lang' => 'zh-CN'], ['accept' => 'text/html']);
     T::eq($r->status, 200, 'repo zh: 200');
     T::contains($r->body, '<html lang="zh-CN">', 'repo zh: html lang');
     T::contains($r->body, '示例测试源', 'repo zh: localized repo name');
@@ -355,7 +355,7 @@ if (section('http: fixture server end-to-end')) {
     T::contains($r->body, '广告', 'repo zh: localized anti-feature');
     T::ok(isset($r->headers['Set-Cookie']) && str_contains($r->headers['Set-Cookie'], 'fd_lang=zh_CN'), 'repo zh: cookie set');
     // cookie-driven without query
-    $r = $get('/repo', ['url' => $fixtureBase], ['accept' => 'text/html'], ['fd_lang' => 'zh_CN']);
+    $r = $get('/source', ['url' => $fixtureBase], ['accept' => 'text/html'], ['fd_lang' => 'zh_CN']);
     T::contains($r->body, '<html lang="zh-CN">', 'repo zh cookie: html lang');
     // Accept-Language driven
     $r = $get('/', [], ['accept' => 'text/html', 'accept-language' => 'zh-CN,zh;q=0.9,en;q=0.5']);
@@ -363,7 +363,7 @@ if (section('http: fixture server end-to-end')) {
     T::contains($r->body, '浏览该源', 'home zh: translated button');
     // app grid localized (zh item name/summary from repo? catalog default en; list name stays en because summary zh only affects summary via localized_ getter)
     // app detail: zh summary
-    $r = $get('/repo/app', ['url' => $fixtureBase, 'id' => 'org.example.notes', 'lang' => 'zh-CN']);
+    $r = $get('/source/app', ['url' => $fixtureBase, 'id' => 'org.example.notes', 'lang' => 'zh-CN']);
     T::eq($r->status, 200, 'app zh: 200');
     T::contains($r->body, '小巧的笔记应用', 'app zh: localized summary');
     T::contains($r->body, '支持 <strong>Markdown</strong> 与 <b>粗体</b> 的笔记应用。', 'app zh: localized description with markdown bold + whitelisted tag');
@@ -377,7 +377,7 @@ if (section('http: fixture server end-to-end')) {
     T::contains($r->body, 'arm64-v8a', 'app: native code');
     T::notContains($r->body, '<script>alert(1)</script>', 'app zh: no raw script in description');
     // english detail
-    $r = $get('/repo/app', ['url' => $fixtureBase, 'id' => 'org.example.notes', 'lang' => 'en']);
+    $r = $get('/source/app', ['url' => $fixtureBase, 'id' => 'org.example.notes', 'lang' => 'en']);
     T::contains($r->body, 'A small note taking app', 'app en: summary');
     T::contains($r->body, 'Take <strong>notes</strong> with <b>bold</b> text', 'app en: description markdown');
     T::notContains($r->body, '<script>alert(1)</script>', 'app en: raw script not allowed');
@@ -393,24 +393,26 @@ if (section('http: fixture server end-to-end')) {
     T::contains($r->body, 'aa' . str_repeat('0', 62), 'app: signer hash shown');
 
     // app detail: unknown package -> 404 page
-    $r = $get('/repo/app', ['url' => $fixtureBase, 'id' => 'no.such.app'], ['accept' => 'text/html']);
+    $r = $get('/source/app', ['url' => $fixtureBase, 'id' => 'no.such.app'], ['accept' => 'text/html']);
     T::eq($r->status, 404, 'app 404: status');
     T::contains($r->body, '应用不存在', 'app 404: message');
     // 配置的源：按 repo ID 访问
-    $r = $get('/repo', ['repo' => 'fixture'], ['accept' => 'text/html']);
+    $r = $get('/source', ['repo' => 'fixture'], ['accept' => 'text/html']);
     T::eq($r->status, 200, 'repo by configured id: 200');
     T::contains($r->body, 'repo=fixture', 'repo: internal links use configured repo id');
     $r = $get('/repo', [], ['accept' => 'text/html']);
+    T::eq($r->status, 404, 'repo: /repo path reserved for mirror, not routed');
+    $r = $get('/source', [], ['accept' => 'text/html']);
     T::eq($r->status, 200, 'repo no param uses default configured source: 200');
     T::contains($r->body, 'Example Notes', 'repo no param default content');
     // 未配置的源 ID / 任意地址 -> 400
-    $r = $get('/repo', ['repo' => 'not-configured'], ['accept' => 'text/html']);
+    $r = $get('/source', ['repo' => 'not-configured'], ['accept' => 'text/html']);
     T::eq($r->status, 400, 'repo unknown id: 400');
     T::contains($r->body, '未配置的源地址', 'repo unknown id: message');
-    $r = $get('/repo', ['url' => 'ftp://example.org/repo'], ['accept' => 'text/html']);
+    $r = $get('/source', ['url' => 'ftp://example.org/repo'], ['accept' => 'text/html']);
     T::eq($r->status, 400, 'repo unconfigured url: 400');
     // 已配置但不可达的源 -> 502 with suggestion
-    $r = $get('/repo', ['repo' => 'unreachable'], ['accept' => 'text/html']);
+    $r = $get('/source', ['repo' => 'unreachable'], ['accept' => 'text/html']);
     T::ok(in_array($r->status, [502], true), 'repo unreachable: 502 (got ' . $r->status . ')');
     T::contains($r->body, 'error-page', 'repo unreachable: error page rendered');
     // 404 unknown path
@@ -555,10 +557,10 @@ if (section('http: fixture offline (no remote)')) {
     $info->fetchedAt = time();
     $info->numPackages = count($index['packages']);
     Filesystem::writeJson($dir . '/repo.json', $info->toArray());
-    $r = $kernel->handle(new Request('GET', '/repo', [], ['accept' => 'text/html'], []));
+    $r = $kernel->handle(new Request('GET', '/source', [], ['accept' => 'text/html'], []));
     T::eq($r->status, 200, 'offline: cached default repo served');
     T::contains($r->body, 'Example Notes', 'offline: apps listed');
-    $r = $kernel->handle(new Request('GET', '/repo', ['repo' => 'other'], ['accept' => 'text/html'], []));
+    $r = $kernel->handle(new Request('GET', '/source', ['repo' => 'other'], ['accept' => 'text/html'], []));
     T::eq($r->status, 503, 'offline: configured but uncached repo -> 503');
 }
 
@@ -587,7 +589,7 @@ if (section('misc: helpers & error objects')) {
     $view = new \FdroidWeb\Core\View($root . '/templates', $i18n);
     $html = $view->render('partials/pagination', [
         'result' => ['page' => 2, 'pages' => 9, 'total' => 100, 'q' => '', 'category' => '', 'anti' => []],
-        'buildUrl' => static fn(array $o) => '/repo?page=' . ($o['page'] ?? 1),
+        'buildUrl' => static fn(array $o) => '/source?page=' . ($o['page'] ?? 1),
     ]);
     T::contains($html, 'page=1', 'view partial: pagination page 1 link');
     T::contains($html, 'aria-current="page">2', 'view partial: current page');
@@ -643,7 +645,7 @@ if (section('real: tuna F-Droid index') && is_file('/tmp/opencode/tuna_index-v2.
     ]);
     $kernel = new Kernel($cfg, dirname(__DIR__));
     $t3 = microtime(true);
-    $r = $kernel->handle(new Request('GET', '/repo/app', ['repo' => 'tuna', 'id' => 'InfinityLoop1309.NewPipeEnhanced', 'lang' => 'zh-CN'], ['accept' => 'text/html'], []));
+    $r = $kernel->handle(new Request('GET', '/source/app', ['repo' => 'tuna', 'id' => 'InfinityLoop1309.NewPipeEnhanced', 'lang' => 'zh-CN'], ['accept' => 'text/html'], []));
     $t4 = microtime(true);
     T::eq($r->status, 200, 'real: detail page 200');
     T::contains($r->body, 'PipePipe', 'real: detail page app name');

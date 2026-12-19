@@ -42,7 +42,7 @@ $assetVer = '1.0.0';
         <small><?= $e($t('源浏览器')) ?></small>
       </span>
     </a>
-    <form class="header-search" action="<?= $e($p) ?>/repo" method="get" role="search" autocomplete="off">
+    <form class="header-search" action="<?= $e($p) ?>/source" method="get" role="search" autocomplete="off">
       <input type="hidden" name="<?= $e($headerRepoField) ?>" value="<?= $e($headerRepoValue) ?>">
       <label class="sr-only" for="header-q"><?= $e($t('搜索应用')) ?></label>
       <div class="search-field">

@@ -23,7 +23,7 @@ ob_start();
   <ul class="repo-cards">
     <?php foreach ($repos as $r): ?>
       <li class="repo-card">
-        <a class="repo-card-main" href="<?= $e($p) ?>/repo?<?= $e(http_build_query(['repo' => $r['id'], 'q' => $q ?? ''])) ?>">
+        <a class="repo-card-main" href="<?= $e($p) ?>/source?<?= $e(http_build_query(['repo' => $r['id'], 'q' => $q ?? ''])) ?>">
           <span class="repo-card-name"><?= $e($r['name']) ?></span>
           <span class="repo-card-url"><?= $e($r['url']) ?></span>
         </a>

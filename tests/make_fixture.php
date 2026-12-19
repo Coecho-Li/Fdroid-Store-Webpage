@@ -188,7 +188,7 @@ function write_fixture_repo(string $dir, string $baseUrl): void
 
 if (PHP_SAPI === 'cli' && realpath($argv[0] ?? '') === __FILE__) {
     $out = $argv[1] ?? (__DIR__ . '/output');
-    $base = $argv[2] ?? 'http://127.0.0.1:8787/repo';
+    $base = $argv[2] ?? 'http://127.0.0.1:8787/fakerepo';
     write_fixture_repo($out, $base);
     echo "fixture written to {$out}\n";
 }

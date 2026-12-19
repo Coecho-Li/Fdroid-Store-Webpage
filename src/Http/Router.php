@@ -14,9 +14,9 @@ use FdroidWeb\Repo\RepoFetcher;
  *
  * 路由表（只读，无管理后台）：
  *   GET  /                              首页：源地址输入 + 最近/已保存源
- *   GET  /repo?url=<源地址>             源总览：源信息、统计、分类/抗特性 facet、全部应用
- *   GET  /repo/app?url=<源>&id=<包名>   应用详情
- *   GET  /search?url=<源>&q=<关键词>    站内搜索（也可在 /repo 上带 q）
+ *   GET  /source?repo=<源 ID>            源总览：源信息、统计、分类/抗特性 facet、全部应用
+ *   GET  /source/app?repo=<源 ID>&id=<包名> 应用详情
+ *   GET  /search?repo=<源 ID>&q=<关键词> 站内搜索（也可在 /source 上带 q）
  *   GET  /api/repo?url=                 源信息 + 统计（JSON）
  *   GET  /api/packages?url=&q=&...      包列表（JSON）
  *   GET  /api/package?url=&id=          包详情（JSON）
@@ -41,8 +41,8 @@ final class Router
         $this->view = new View($app->rootDir() . '/templates', $app->i18n);
         $r = fn(string $m, string $p, string $c, string $f) => $this->route($m, $p, $c, $f);
         $r('GET', '#^/$#', 'PageController', 'home');
-        $r('GET', '#^/repo/?$#', 'PageController', 'repo');
-        $r('GET', '#^/repo/app/?$#', 'PageController', 'app');
+        $r('GET', '#^/source/?$#', 'PageController', 'repo');
+        $r('GET', '#^/source/app/?$#', 'PageController', 'app');
         $r('GET', '#^/search/?$#', 'PageController', 'search');
         $r('GET', '#^/api/repo/?$#', 'ApiController', 'repo');
         $r('GET', '#^/api/packages/?$#', 'ApiController', 'packages');

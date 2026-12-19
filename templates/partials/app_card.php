@@ -22,7 +22,7 @@ $updated = $item['updated'] ?? null;
 $size = $item['size'] ?? null;
 ?>
 <li class="app-card">
-  <a class="app-card-link" href="<?= $e($p) ?>/repo/app?<?= $e(http_build_query($repoSelector + ['id' => (string) $item['id']])) ?>">
+  <a class="app-card-link" href="<?= $e($p) ?>/source/app?<?= $e(http_build_query($repoSelector + ['id' => (string) $item['id']])) ?>">
     <img class="app-icon" src="<?= $e($iconHref) ?>" alt="" width="64" height="64" loading="lazy" decoding="async">
     <div class="app-card-body">
       <div class="app-card-title">

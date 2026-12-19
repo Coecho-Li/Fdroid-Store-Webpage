@@ -46,7 +46,7 @@ $buildUrl = static function (array $overrides = []) use ($p, $qsBase): string {
         }
     }
     $qs = array_filter($qs, static fn($v) => $v !== '' && $v !== [] && $v !== null);
-    return $p . '/repo?' . http_build_query($qs);
+    return $p . '/source?' . http_build_query($qs);
 };
 $ts = $facts['timestamp'];
 $fetched = $facts['fetched_at'];
@@ -118,7 +118,7 @@ ob_start();
 </details>
 
 <section class="controls panel">
-  <form class="filter-form" action="<?= $e($p) ?>/repo" method="get">
+  <form class="filter-form" action="<?= $e($p) ?>/source" method="get">
     <input type="hidden" name="<?= $e($repoField) ?>" value="<?= $e($repoValue) ?>">
     <?php if (($result['anti_mode'] ?? 'any') === 'clean'): ?>
       <input type="hidden" name="anti_mode" value="clean">
@@ -183,16 +183,16 @@ ob_start();
       </div>
       <div class="filter-actions">
         <button class="btn btn-primary" type="submit"><?= $e($t('筛选')) ?></button>
-        <a class="btn" href="<?= $e($p) ?>/repo?<?= $e(http_build_query($repoSelector)) ?>"><?= $e($t('重置')) ?></a>
+        <a class="btn" href="<?= $e($p) ?>/source?<?= $e(http_build_query($repoSelector)) ?>"><?= $e($t('重置')) ?></a>
       </div>
     </div>
   </form>
   <p class="mode-tip muted">
     <?php if ($result['anti_mode'] === 'clean'): ?>
       <?= $e($t('当前处于“没有任何抗特性”模式：只显示不含任何抗特性的应用。')) ?>
-      <a href="<?= $e($p) ?>/repo?<?= $e(http_build_query($repoSelector)) ?>"><?= $e($t('退出该模式')) ?></a>
+      <a href="<?= $e($p) ?>/source?<?= $e(http_build_query($repoSelector)) ?>"><?= $e($t('退出该模式')) ?></a>
     <?php else: ?>
-      <a href="<?= $e($p) ?>/repo?<?= $e(http_build_query($repoSelector + ['anti_mode' => 'clean'])) ?>"><?= $e($t('只看没有任何抗特性的应用')) ?> →</a>
+      <a href="<?= $e($p) ?>/source?<?= $e(http_build_query($repoSelector + ['anti_mode' => 'clean'])) ?>"><?= $e($t('只看没有任何抗特性的应用')) ?> →</a>
     <?php endif; ?>
   </p>
 </section>
@@ -212,7 +212,7 @@ ob_start();
   <div class="empty panel">
     <h2><?= $e($t('没有匹配的应用')) ?></h2>
     <p><?= $e($t('试试更换关键词、清除筛选条件，或确认该源是否包含应用。')) ?></p>
-    <a class="btn" href="<?= $e($p) ?>/repo?<?= $e(http_build_query($repoSelector)) ?>"><?= $e($t('清除筛选')) ?></a>
+    <a class="btn" href="<?= $e($p) ?>/source?<?= $e(http_build_query($repoSelector)) ?>"><?= $e($t('清除筛选')) ?></a>
   </div>
 <?php else: ?>
   <ul class="app-grid">

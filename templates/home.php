@@ -33,7 +33,7 @@ ob_start();
     <ul class="repo-cards">
       <?php foreach ($repos as $r): ?>
         <li class="repo-card" data-repo-id="<?= $e($r['id']) ?>">
-          <a class="repo-card-main" href="<?= $e($p) ?>/repo?repo=<?= $e(rawurlencode($r['id'])) ?>">
+          <a class="repo-card-main" href="<?= $e($p) ?>/source?repo=<?= $e(rawurlencode($r['id'])) ?>">
             <span class="repo-card-name">
               <?= $e($r['name']) ?>
               <?php if (!empty($r['is_default'])): ?><span class="badge"><?= $e($t('默认')) ?></span><?php endif; ?>
@@ -50,7 +50,7 @@ ob_start();
             <?php if (!empty($r['fetched_at'])): ?>
               <time datetime="<?= $e(gmdate('c', (int) $r['fetched_at'])) ?>"><?= $e($t('抓取于 {date}', ['date' => gmdate('Y-m-d H:i', (int) $r['fetched_at'])])) ?> UTC</time>
             <?php endif; ?>
-            <a class="btn btn-small btn-primary" href="<?= $e($p) ?>/repo?repo=<?= $e(rawurlencode($r['id'])) ?>"><?= $e($t('浏览该源')) ?></a>
+            <a class="btn btn-small btn-primary" href="<?= $e($p) ?>/source?repo=<?= $e(rawurlencode($r['id'])) ?>"><?= $e($t('浏览该源')) ?></a>
           </div>
         </li>
       <?php endforeach; ?>

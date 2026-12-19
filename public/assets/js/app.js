@@ -52,7 +52,7 @@
       var a = document.createElement('a');
       a.className = 'suggest-item';
       a.setAttribute('role', 'option');
-      a.href = base + '/repo/app?' + new URLSearchParams({ url: repoUrl, id: it.id }).toString();
+      a.href = base + '/source/app?' + new URLSearchParams({ url: repoUrl, id: it.id }).toString();
       var img = document.createElement('img');
       img.alt = '';
       img.width = 32; img.height = 32;
