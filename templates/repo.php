@@ -26,7 +26,7 @@ $qsBase = [
     'page' => $result['page'],
     'per_page' => $result['per_page'],
 ];
-$buildUrl = static function (array $overrides = []) use ($p, $qsBase, $sourcePath): string {
+$buildUrl = static function (array $overrides = []) use ($p, $qsBase, $sourcePath, $result, $default_sort): string {
     $qs = array_merge($qsBase, $overrides);
     if (($qs['per_page'] ?? 30) == 30) {
         unset($qs['per_page']);
@@ -34,7 +34,9 @@ $buildUrl = static function (array $overrides = []) use ($p, $qsBase, $sourcePat
     if (($qs['page'] ?? 1) === 1) {
         unset($qs['page']);
     }
-    if (($qs['sort'] ?? 'relevance') === 'relevance' && ($qs['q'] ?? '') === '') {
+    $defaultSort = (string) ($default_sort ?? 'popular');
+    if (($result['q'] !== '' && ($qs['sort'] ?? 'relevance') === 'relevance')
+        || ($result['q'] === '' && ($qs['sort'] ?? $defaultSort) === $defaultSort)) {
         unset($qs['sort']);
     }
     if (($qs['anti_mode'] ?? 'any') === 'clean' || ($qs['anti'] ?? []) === []) {
@@ -214,8 +216,8 @@ ob_start();
         </select>
       </div>
       <div class="filter-group">
-        <label for="f-sort"><?= $e($t('排序')) ?></label>
-        <select id="f-sort" name="sort">
+        <label for="f-sort" title="<?= $e($t('热门排序基于索引内更新活跃度与版本数估算，不含下载量数据')) ?>"><?= $e($t('排序')) ?></label>
+        <select id="f-sort" name="sort" title="<?= $e($t('热门排序基于索引内更新活跃度与版本数估算，不含下载量数据')) ?>">
           <?php foreach ($sort_options as $key => $label): ?>
             <option value="<?= $e($key) ?>"<?= $result['sort'] === $key ? ' selected' : '' ?>><?= $e($label) ?></option>
           <?php endforeach; ?>

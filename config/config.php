@@ -28,6 +28,8 @@ return [
     ],
     // 默认选中的源 ID；省略时取 repos 的第一个
     'default_repo' => 'tuna',
+    // 列表默认排序：popular（热门估算）/ updated / added / name / version / size / size_asc / relevance
+    'default_sort' => 'popular',
     // 索引缓存默认有效期（秒）；过期后仅在客户端/接口带 refresh 时强制刷新，过期但仍可用
     'index_ttl' => 21600,
     // 单个 HTTP 请求超时（秒）

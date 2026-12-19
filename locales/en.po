@@ -347,14 +347,17 @@ msgstr "源地址"
 msgid "源地址格式无效"
 msgstr "源地址格式无效"
 
-msgid "源浏览器"
-msgstr "源浏览器"
-
 msgid "点击后自动打开 F-Droid 并添加此源；也可复制到手机浏览器打开。"
 msgstr "点击后自动打开 F-Droid 并添加此源；也可复制到手机浏览器打开。"
 
 msgid "点击复制"
 msgstr "点击复制"
+
+msgid "热门"
+msgstr "热门"
+
+msgid "热门排序基于索引内更新活跃度与版本数估算，不含下载量数据"
+msgstr "热门排序基于索引内更新活跃度与版本数估算，不含下载量数据"
 
 msgid "版本历史"
 msgstr "版本历史"

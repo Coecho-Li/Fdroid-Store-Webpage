@@ -37,13 +37,19 @@ final class PageController extends BaseController
         $catalog = Indexer::catalog($ref);
         $facets = CatalogQuery::facets($catalog, $info, $preferred);
 
+        $defaultSort = CatalogQuery::normalizeSort((string) $this->app->config->get('default_sort', 'popular'));
+        $q = (string) ($this->req->query('q') ?? '');
+        $requestedSort = $this->req->query('sort');
+        $effectiveSort = (is_string($requestedSort) && trim($requestedSort) !== '')
+            ? trim($requestedSort)
+            : ($q !== '' ? 'relevance' : $defaultSort);
         $params = [
-            'q' => (string) ($this->req->query('q') ?? ''),
+            'q' => $q,
             'category' => (string) ($this->req->query('category') ?? ''),
             'anti' => $this->req->query('anti') ?? '',
             'anti_mode' => (string) ($this->req->query('anti_mode') ?? 'any'),
             'license' => (string) ($this->req->query('license') ?? ''),
-            'sort' => (string) ($this->req->query('sort') ?? 'relevance'),
+            'sort' => $effectiveSort,
             'page' => (int) ($this->req->query('page') ?? 1),
             'per_page' => (int) ($this->req->query('per_page') ?? 30),
         ];
@@ -82,7 +88,9 @@ final class PageController extends BaseController
             'anti_details' => $this->antiDetails($info, $preferred),
             'category_options' => $facets['categories'],
             'license_options' => array_slice($facets['licenses'], 0, 12, true),
+            'default_sort' => $defaultSort,
             'sort_options' => [
+                'popular' => $this->app->i18n->t('热门'),
                 'relevance' => $this->app->i18n->t('相关度'),
                 'name' => $this->app->i18n->t('名称'),
                 'updated' => $this->app->i18n->t('最近更新'),

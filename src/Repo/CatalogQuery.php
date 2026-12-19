@@ -125,7 +125,37 @@ final class CatalogQuery
         $byName = static fn($a, $b): int => strcasecmp((string) $a['item']['name'], (string) $b['item']['name'])
             ?: strcmp((string) $a['item']['id'], (string) $b['item']['id']);
         $intCmp = static fn(mixed $x, mixed $y): int => (int) ($x ?? 0) <=> (int) ($y ?? 0);
+
+        // “热门”没有下载量数据，按索引内可用信号估算：最近更新活跃度 + 版本数 + 元数据完整度 - 抗特性
+        $popularScores = [];
+        if ($sort === 'popular') {
+            $maxUpdated = 0;
+            foreach ($scored as $entry) {
+                $updated = (int) ($entry['item']['updated'] ?? $entry['item']['added'] ?? 0);
+                if ($updated > $maxUpdated) {
+                    $maxUpdated = $updated;
+                }
+            }
+            $maxUpdated = max($maxUpdated, 1);
+            foreach ($scored as $entry) {
+                $it = $entry['item'];
+                $updated = (int) ($it['updated'] ?? $it['added'] ?? 0);
+                $ageDays = max(0.0, ($maxUpdated - $updated) / 86400000);
+                $recency = 1.0 / (1.0 + $ageDays / 120.0);
+                $versions = max(0, (int) ($it['versionCount'] ?? 1));
+                $versionScore = min(1.0, log(1 + $versions) / log(50));
+                $meta = 0.0;
+                if (!empty($it['summary'])) { $meta += 0.25; }
+                if (!empty($it['icon'])) { $meta += 0.25; }
+                if (!empty($it['description'])) { $meta += 0.25; }
+                if (!empty($it['license'])) { $meta += 0.25; }
+                $antiPenalty = min(0.25, count((array) ($it['antiFeatures'] ?? [])) * 0.05);
+                $popularScores[(string) $it['id']] = $recency * 0.7 + $versionScore * 0.2 + $meta * 0.1 - $antiPenalty;
+            }
+        }
+
         $cmp = match ($sort) {
+            'popular' => static fn($a, $b) => ($popularScores[(string) $b['item']['id']] <=> $popularScores[(string) $a['item']['id']]) ?: $byName($a, $b),
             'name' => $byName,
             'updated' => static fn($a, $b) => $intCmp($b['item']['updated'] ?? 0, $a['item']['updated'] ?? 0) ?: $byName($a, $b),
             'added' => static fn($a, $b) => $intCmp($b['item']['added'] ?? 0, $a['item']['added'] ?? 0) ?: $byName($a, $b),
@@ -159,7 +189,7 @@ final class CatalogQuery
 
     public static function normalizeSort(string $sort): string
     {
-        $allowed = ['relevance', 'name', 'updated', 'added', 'size', 'size_asc', 'version'];
+        $allowed = ['popular', 'relevance', 'name', 'updated', 'added', 'size', 'size_asc', 'version'];
         return in_array($sort, $allowed, true) ? $sort : 'relevance';
     }
 

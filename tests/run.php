@@ -239,6 +239,9 @@ if (section('repo: buildCatalog / CatalogQuery')) {
     T::eq($r['items'][0]['id'], 'org.example.minimal', 'query: sort size asc');
     $r = CatalogQuery::run($catalog, ['sort' => 'version']);
     T::eq($r['items'][0]['id'], 'org.example.notes', 'query: sort version (versionCode desc)');
+    $r = CatalogQuery::run($catalog, ['sort' => 'popular']);
+    T::eq($r['sort'], 'popular', 'query: sort popular recognized');
+    T::eq(count($r['items']), 5, 'query: sort popular returns all');
     // 分页
     $r = CatalogQuery::run($catalog, ['per_page' => 6, 'page' => 2]);
     T::eq(count($r['items']), 5, 'pagination: all 5 items fit on one page (per_page min 6)');
@@ -340,6 +343,7 @@ if (section('http: fixture server end-to-end')) {
     $r = $get('/source', ['url' => $fixtureBase], ['accept' => 'text/html']);
     T::eq($r->status, 200, 'repo: 200 (got ' . $r->status . ' ' . substr(strip_tags($r->body), 0, 200) . ')');
     T::contains($r->body, 'Example Test Repo', 'repo: repo name rendered');
+    T::contains($r->body, 'value="popular" selected', 'repo: default sort popular selected');
     T::contains($r->body, 'fdroidrepos://127.0.0.1:8787/fakerepo?fingerprint=AABBCC', 'repo: F-Droid client deep link');
     T::contains($r->body, '/import/fixture', 'repo: quick import link displayed');
     T::contains($r->body, 'https://example.org/fixture', 'repo: official website link');

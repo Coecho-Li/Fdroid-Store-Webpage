@@ -132,6 +132,7 @@ sudo chmod -R o+rX /srv/Fdroid-Store-Webpage
 | --- | --- | --- |
 | `repos` | 见 `config/config.php` | 配置的 F-Droid 源列表：键为源 ID，值为地址字符串或 `['name'=>..., 'description'=>..., 'url'=>..., 'fingerprint'=>..., 'website'=>..., 'badge'=>...]` |
 | `default_repo` | 首个源 ID | 未指定 `repo` 参数时使用的默认源 ID |
+| `default_sort` | `popular` | 列表默认排序：`popular`（热门估算）、`updated`、`added`、`name`、`version`、`size`、`size_asc`、`relevance`；热门按索引内更新活跃度、版本数与元数据完整度估算（F-Droid 索引不含真实下载量） |
 | `data_dir` | `storage/` | 数据目录 |
 | `index_ttl` | `21600` | 索引缓存有效期（秒） |
 | `http_timeout` | `20` | 单次 HTTP 超时 |
