@@ -411,6 +411,9 @@ msgstr "缺少包名"
 msgid "缺少源地址"
 msgstr "缺少源地址"
 
+msgid "网页端已禁用远程抓取"
+msgstr "网页端已禁用远程抓取"
+
 msgid "视频"
 msgstr "视频"
 

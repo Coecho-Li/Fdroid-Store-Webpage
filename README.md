@@ -71,9 +71,30 @@ php -S 127.0.0.1:8080 -t public public/index.php
 配置 `fingerprint`（F-Droid 源签名证书 SHA-256）后，源页面与 `/import/<源 ID>` 会生成带指纹的
 `fdroidrepos://` 快速导入链接；页面上同时提供“快速导入到 F-Droid”和复制导入链接按钮。
 
-首次访问会下载对应源的 `entry.json` 与 `index-v2.json` 到 `storage/repos/<slug>/`
-并校验 SHA-256；之后从本地缓存读取。缓存过期后下次访问会自动尝试更新，失败时继续展示旧缓存。
-出于安全考虑，网页端不提供手动强制刷新入口，`?refresh=1` 不会触发强制刷新。
+源索引更新统一由命令行脚本 `bin/update.php` 完成（网页端不提供刷新，默认也不联网抓取）：
+
+```bash
+# 手动更新所有源（在项目根目录执行）
+php bin/update.php
+# 或只更新指定源 ID
+php bin/update.php tuna
+# 以 www-data 身份执行（与 cron 一致）
+sudo -u www-data php8.5 bin/update.php
+
+# 安装每小时自动更新的 crontab（root 执行）
+sudo mkdir -p /srv/Fdroid-Store-Webpage/storage/logs
+sudo chown -R coecho:www-data /srv/Fdroid-Store-Webpage/storage
+sudo chmod -R g+rwX /srv/Fdroid-Store-Webpage/storage
+
+# 方式一：直接编辑 www-data 的 crontab
+sudo crontab -u www-data -e
+# 在编辑器中加入这一行：
+# 0 * * * * /usr/bin/php8.5 /srv/Fdroid-Store-Webpage/bin/update.php >> /srv/Fdroid-Store-Webpage/storage/logs/update.log 2>&1
+```
+
+脚本会下载并校验对应源的 `entry.json` 与 `index-v2.json`，写入
+`storage/repos/<slug>/`，并重建 `packages.idx.json` 目录缓存；日志在
+`storage/logs/update.log`。脚本位于 `public/` 之外且带 CLI 检查，不能被 Web 访问。
 兼容形式 `?url=<配置内的源地址>` 也可以定位到同一个已配置源，但不在配置中的地址会被拒绝（400）。
 
 > 站点页面路由使用 `/source` 与 `/source/app`，**不占用 `/repo/` 路径**，避免与
@@ -138,7 +159,7 @@ sudo chmod -R o+rX /srv/Fdroid-Store-Webpage
 | `index_ttl` | `21600` | 索引缓存有效期（秒） |
 | `http_timeout` | `20` | 单次 HTTP 超时 |
 | `max_index_bytes` | `268435456` | 下载索引大小上限 |
-| `allow_remote_fetch` | `true` | 是否允许联网抓取（设为 `false` 可离线部署） |
+| `allow_remote_fetch` | `false` | 网页端是否允许联网抓取；建议保持 `false`，由 `bin/update.php`（cron）负责更新索引 |
 | `storage` | `file` | `file` / `sqlite` / `mysql` / `pgsql` |
 | `storage_dsn` | 空 | 如 `sqlite:/var/lib/fdroid-web/app.sqlite`、`mysql:host=...;dbname=...` |
 | `storage_user` / `storage_password` | 空 | 数据库账号（sqlite 可留空） |

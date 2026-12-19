@@ -1,6 +1,9 @@
 # Runtime data: cached indexes, repo metadata, media cache, compiled .mo files
 /storage/*
 !/storage/.gitkeep
+!/storage/logs/
+/storage/logs/*
+!/storage/logs/.gitkeep
 
 # Generated test fixtures and media served during tests
 /tests/fixtures/fakerepo/

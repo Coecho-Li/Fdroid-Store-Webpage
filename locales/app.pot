@@ -37,7 +37,7 @@ msgstr ""
 msgid "F-Droid 源浏览器"
 msgstr ""
 
-#: src/Http/Router.php:150
+#: src/Http/Router.php:151
 msgid "index-v2.json 格式无效：缺少 packages 或 JSON 解析失败"
 msgstr ""
 
@@ -147,7 +147,7 @@ msgstr ""
 msgid "其他"
 msgstr ""
 
-#: src/Http/Router.php:178
+#: src/Http/Router.php:179
 msgid "出错了"
 msgstr ""
 
@@ -251,7 +251,7 @@ msgstr ""
 msgid "已更新"
 msgstr ""
 
-#: src/Http/Router.php:147
+#: src/Http/Router.php:148
 msgid "应用不存在"
 msgstr ""
 
@@ -275,7 +275,7 @@ msgstr ""
 msgid "当前处于“没有任何反特性”模式：只显示不含任何反特性的应用。"
 msgstr ""
 
-#: src/Http/Router.php:148
+#: src/Http/Router.php:149
 msgid "当前环境禁止远程抓取索引且本地无缓存"
 msgstr ""
 
@@ -383,7 +383,7 @@ msgstr ""
 msgid "最近添加"
 msgstr ""
 
-#: src/Http/Router.php:151
+#: src/Http/Router.php:152
 msgid "服务器内部错误"
 msgstr ""
 
@@ -527,7 +527,7 @@ msgstr ""
 msgid "索引已同步"
 msgstr ""
 
-#: src/Http/Router.php:149
+#: src/Http/Router.php:150
 msgid "索引校验失败：index-v2.json 的 sha256 与 entry.json 不一致"
 msgstr ""
 
@@ -539,12 +539,16 @@ msgstr ""
 msgid "缓存"
 msgstr ""
 
-#: src/Http/Router.php:146
+#: src/Http/Router.php:147
 msgid "缺少包名"
 msgstr ""
 
 #: src/Http/Router.php:143
 msgid "缺少源地址"
+msgstr ""
+
+#: src/Http/Router.php:146
+msgid "网页端已禁用远程抓取"
 msgstr ""
 
 #: templates/app.php:278
@@ -611,7 +615,7 @@ msgstr ""
 msgid "面包屑导航"
 msgstr ""
 
-#: src/Http/Router.php:140 src/Http/Router.php:178
+#: src/Http/Router.php:140 src/Http/Router.php:179
 msgid "页面不存在"
 msgstr ""
 

@@ -301,6 +301,7 @@ if (section('http: fixture server end-to-end')) {
 
     $cfg = Config::fromFile(dirname(__DIR__) . '/config/config.php')->with([
         'data_dir' => $tmpRoot . '/app-data',
+        'allow_remote_fetch' => true,
         'repos' => [
             'fixture' => [
                 'name' => 'Fixture Test Repo',
@@ -361,6 +362,7 @@ if (section('http: fixture server end-to-end')) {
     // 单源时顶栏隐藏源下拉菜单
     $singleCfg = new Config(array_replace(Config::fromFile(dirname(__DIR__) . '/config/config.php')->all(), [
         'data_dir' => $tmpRoot . '/app-data',
+        'allow_remote_fetch' => true,
         'repos' => ['fixture' => ['name' => 'Fixture Test Repo', 'url' => $fixtureBase]],
         'default_repo' => 'fixture',
     ]));
@@ -381,6 +383,29 @@ if (section('http: fixture server end-to-end')) {
     T::ok(($r2 = $get('/source', ['url' => $fixtureBase]))->status === 200 && str_contains($r2->body, 'badge-cache'), 'repo: second load from cache');
     $took = microtime(true) - $start;
     T::ok($took < 5, 'repo: fast enough (' . round($took, 2) . 's)');
+
+    // CLI 更新脚本（仅命令行运行）端到端验证
+    $cliData = $tmpRoot . '/app-data-cli';
+    $cliCfgFile = $tmpRoot . '/cli-config.php';
+    file_put_contents($cliCfgFile, "<?php return " . var_export([
+        'data_dir' => $cliData,
+        'repos' => ['fixture' => ['name' => 'Fixture', 'url' => $fixtureBase]],
+        'default_repo' => 'fixture',
+        'allow_remote_fetch' => false,
+        'index_ttl' => 21600,
+        'http_timeout' => 10,
+        'user_agent' => 'FdroidStoreWeb-Test',
+        'max_index_bytes' => 268435456,
+        'storage' => 'file',
+    ], true) . ";\n");
+    $cliOut = [];
+    $cliCode = 0;
+    exec('FDROID_WEB_CONFIG=' . escapeshellarg($cliCfgFile) . ' ' . escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(dirname(__DIR__) . '/bin/update.php') . ' fixture 2>&1', $cliOut, $cliCode);
+    T::eq($cliCode, 0, 'cli update: exit 0 (' . implode(' | ', $cliOut) . ')');
+    $cliSlug = RepoFetcher::slugFor($fixtureBase);
+    T::ok(is_file($cliData . '/repos/' . $cliSlug . '/index.json'), 'cli update: index cached');
+    T::ok(is_file($cliData . '/repos/' . $cliSlug . '/packages.idx.json'), 'cli update: catalog built');
+    T::ok(is_file($cliData . '/repos/' . $cliSlug . '/sync.json'), 'cli update: sync state written');
 
     // search/filter via page
     $r = $get('/source', ['url' => $fixtureBase, 'q' => 'note']);
@@ -583,6 +608,7 @@ if (section('http: integrity failure')) {
     try {
         $cfg = Config::fromFile(dirname(__DIR__) . '/config/config.php')->with([
             'data_dir' => $tmpRoot . '/app-data-bad',
+            'allow_remote_fetch' => true,
             'repos' => ['bad' => 'http://127.0.0.1:8788'],
             'default_repo' => 'bad',
         ]);

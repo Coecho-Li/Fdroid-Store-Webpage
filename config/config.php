@@ -36,8 +36,9 @@ return [
     'http_timeout' => 20,
     // 下载索引的最大字节数保护（防止异常源打爆内存）
     'max_index_bytes' => 256 * 1024 * 1024,
-    // 是否允许自动抓取索引（后台刷新/首次加载）
-    'allow_remote_fetch' => true,
+    // 网页端是否允许联网抓取索引；建议 false，由 bin/update.php（cron）负责更新。
+    // CLI 更新脚本始终允许联网，不受此项影响。
+    'allow_remote_fetch' => false,
     // 并发下载数（curl_multi）
     'http_concurrency' => 4,
     // 客户端 User-Agent

@@ -48,6 +48,9 @@ final class ApiController extends BaseController
 
     public function discover(array $m): \FdroidWeb\Http\Response
     {
+        if (!$this->app->config->get('allow_remote_fetch', false)) {
+            throw new AppException('网页端已禁用远程抓取', 403, '请通过服务器上的 bin/update.php 更新源索引');
+        }
         $repo = $this->app->findRepo($this->repoIdentifier());
         if ($repo === null) {
             throw AppException::badRequest('未配置的源地址', '请从 config/config.php 的 repos 中选择已配置的源');
