@@ -109,6 +109,9 @@ ob_start();
             <span class="hash" title="<?= $e($t('APK SHA-256')) ?>">SHA-256 <code><?= $e($latest['sha256']) ?></code></span>
           <?php endif; ?>
         <?php endif; ?>
+        <?php if (!empty($app['webUrl'])): ?>
+          <a class="btn btn-small btn-ghost" href="<?= $e($app['webUrl']) ?>" rel="nofollow noopener"><?= $e($t('在 Web 上查看')) ?></a>
+        <?php endif; ?>
       </div>
     </div>
   </header>
@@ -252,6 +255,9 @@ ob_start();
             <?php foreach ($links as $l): ?>
               <li><a href="<?= $e($l['url']) ?>" rel="nofollow noopener" target="_blank"><?= $e($l['label']) ?></a></li>
             <?php endforeach; ?>
+            <?php if (!empty($app['webUrl'])): ?>
+              <li><a href="<?= $e($app['webUrl']) ?>" rel="nofollow noopener" target="_blank">F-Droid Web</a></li>
+            <?php endif; ?>
           </ul>
         </section>
       <?php endif; ?>

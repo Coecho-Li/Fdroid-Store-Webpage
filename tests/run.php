@@ -446,9 +446,17 @@ if (section('http: fixture server end-to-end')) {
     T::contains($r->body, 'v2.0.0', 'app: latest version shown');
     T::contains($r->body, '下载 APK', 'app zh: download button translated');
     T::contains($r->body, 'market://details?id=org.example.notes', 'app: F-Droid package deep link present');
-    T::notContains($r->body, '在 Web 上查看', 'app: broken web link removed');
+    T::contains($r->body, 'https://example.org/packages/org.example.notes', 'app: F-Droid webBaseUrl link present');
     // F-Droid 按钮必须在下载按钮左侧
     T::ok(strpos($r->body, 'market://details?id=org.example.notes') < strpos($r->body, '下载 APK'), 'app: F-Droid button before download button');
+    // F-Droid webBaseUrl 兼容路径
+    $rWeb = $get('/packages/org.example.notes');
+    T::eq($rWeb->status, 200, 'packages alias: 200');
+    T::contains($rWeb->body, 'Example Notes', 'packages alias: app name');
+    $rWeb = $get('/packages/org.example.notes/');
+    T::eq($rWeb->status, 200, 'packages alias trailing slash: 200');
+    $rWeb = $get('/packages/no.such.package');
+    T::eq($rWeb->status, 404, 'packages alias missing package: 404');
     T::contains($r->body, $fixtureBase . '/org.example.notes_20000.apk', 'app: APK link');
     T::contains($r->body, 'android.permission.WRITE_EXTERNAL_STORAGE', 'app: permissions listed');
     T::contains($r->body, '测试版', 'app zh: release channel localized');

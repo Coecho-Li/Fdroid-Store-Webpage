@@ -142,6 +142,16 @@ final class PageController extends BaseController
         ]));
     }
 
+    /** F-Droid webBaseUrl 兼容入口：/packages/<包名> 显示默认源的包详情。 */
+    public function packages(array $m): \FdroidWeb\Http\Response
+    {
+        $pkgId = rawurldecode(trim((string) ($m['id'] ?? '')));
+        if ($pkgId === '') {
+            throw AppException::notFound('应用不存在');
+        }
+        return $this->app(['id' => $pkgId]);
+    }
+
     /** 独立搜索页：使用配置的源与 q 渲染；未指定源且无关键词时显示源选择页。 */
     public function search(array $m): \FdroidWeb\Http\Response
     {
@@ -352,6 +362,7 @@ final class PageController extends BaseController
             'latest' => $latest,
             'versions' => $vlist,
             'preferredSigner' => is_string($meta['preferredSigner'] ?? null) ? $meta['preferredSigner'] : null,
+            'webUrl' => $this->webAppUrl($info, $pkgId),
             'apkBase' => $info->indexBase ?? $info->address,
             'sourceUrl' => $info->sourceUrl,
         ];
@@ -455,6 +466,18 @@ final class PageController extends BaseController
             return null;
         }
         return $url;
+    }
+
+    private function webAppUrl(RepoInfo $info, string $pkgId): ?string
+    {
+        if ($info->webBaseUrl === null || $info->webBaseUrl === '') {
+            return null;
+        }
+        $base = rtrim($info->webBaseUrl, '/');
+        if (preg_match('#/packages$#', $base)) {
+            return $base . '/' . rawurlencode($pkgId);
+        }
+        return $base . '/packages/' . rawurlencode($pkgId);
     }
 
     /**
