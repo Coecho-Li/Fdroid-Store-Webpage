@@ -24,12 +24,16 @@ final class App
     public readonly HttpClient $http;
     /** 当前请求解析到的源（供视图/控制器按需读取完整索引做本地化） */
     public ?\FdroidWeb\Repo\IndexRef $currentRef = null;
+    /** @var array<string,array{id:string,name:string,description:string,url:string,slug:string}> */
+    private array $repos = [];
+    private ?string $defaultRepoId = null;
 
     public function __construct(Config $config, private string $rootDir)
     {
         $this->config = $config;
         $this->dataDir = (string) $config->get('data_dir');
         Filesystem::ensureDir($this->dataDir);
+        $this->loadConfiguredRepos();
         $this->i18n = new I18n(
             $rootDir . '/locales',
             $this->dataDir,
@@ -79,20 +83,105 @@ final class App
         return $this->i18n->androidTags($locale);
     }
 
-    /**
-     * 解析一个源（缓存优先）。返回 [info, ref, from_cache]。
-     *
-     * @return array{info:RepoInfo, ref:IndexRef, from_cache:bool}
-     */
-    public function resolveRepo(string $url, bool $force = false): array
+    /** 读取 config/config.php 中的 repos 列表（唯一允许访问的源白名单）。 */
+    private function loadConfiguredRepos(): void
     {
+        $raw = $this->config->get('repos', []);
+        if (!is_array($raw)) {
+            $raw = [];
+        }
+        foreach ($raw as $key => $spec) {
+            $id = trim((string) $key);
+            if ($id === '') {
+                continue;
+            }
+            if (is_string($spec)) {
+                $url = $spec;
+                $name = '';
+                $desc = '';
+            } elseif (is_array($spec)) {
+                $url = (string) ($spec['url'] ?? '');
+                $name = (string) ($spec['name'] ?? '');
+                $desc = (string) ($spec['description'] ?? '');
+            } else {
+                continue;
+            }
+            $normalized = RepoFetcher::normalizeInput($url);
+            if ($normalized === '' || !preg_match('#^https?://#i', $normalized)) {
+                continue;
+            }
+            $this->repos[$id] = [
+                'id' => $id,
+                'name' => $name,
+                'description' => $desc,
+                'url' => $normalized,
+                'slug' => RepoFetcher::slugFor($normalized),
+            ];
+        }
+        $default = trim((string) $this->config->get('default_repo', ''));
+        if ($default !== '' && isset($this->repos[$default])) {
+            $this->defaultRepoId = $default;
+        } else {
+            $first = array_key_first($this->repos);
+            $this->defaultRepoId = $first !== null ? (string) $first : null;
+        }
+    }
+
+    /** @return array<string,array{id:string,name:string,description:string,url:string,slug:string}> */
+    public function repos(): array
+    {
+        return $this->repos;
+    }
+
+    public function defaultRepoId(): ?string
+    {
+        return $this->defaultRepoId;
+    }
+
+    /**
+     * 按源 ID、配置中的源地址或缓存 slug 查找已配置的源；空字符串返回默认源。
+     *
+     * @return array{id:string,name:string,description:string,url:string,slug:string}|null
+     */
+    public function findRepo(string $identifier = ''): ?array
+    {
+        $identifier = trim($identifier);
+        if ($identifier === '') {
+            return $this->defaultRepoId !== null ? ($this->repos[$this->defaultRepoId] ?? null) : null;
+        }
+        if (isset($this->repos[$identifier])) {
+            return $this->repos[$identifier];
+        }
+        $normalized = RepoFetcher::normalizeInput($identifier);
+        foreach ($this->repos as $repo) {
+            if ($repo['url'] === $normalized || $repo['slug'] === $identifier) {
+                return $repo;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 解析配置中的源（缓存优先）。空标识使用默认源；不在配置中的地址一律拒绝。
+     *
+     * @return array{info:RepoInfo, ref:IndexRef, from_cache:bool, repo:array<string,mixed>}
+     */
+    public function resolveRepo(string $identifier = '', bool $force = false): array
+    {
+        if ($this->repos === []) {
+            throw new AppException('未配置 F-Droid 源', 503, '请在 config/config.php 的 repos 中添加至少一个源地址');
+        }
+        $repo = $this->findRepo($identifier);
+        if ($repo === null) {
+            throw AppException::badRequest('未配置的源地址', '请从 config/config.php 的 repos 中选择已配置的源');
+        }
         $res = $this->fetcher->fetch(
-            $url,
+            $repo['url'],
             (int) $this->config->get('index_ttl', 21600),
             $force && (bool) $this->config->get('allow_force_refresh', true),
         );
         $this->currentRef = $res['ref'];
-        return $res;
+        return $res + ['repo' => $repo];
     }
 
     /** 输出安全转义 */

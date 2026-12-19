@@ -1,12 +1,14 @@
 <?php
 /**
- * 首页：输入 F-Droid 源地址 → 源总览。附最近访问/缓存源列表。
- * 变量：$title, $recent, $prefill_url, $e, $t, $repo_url, $current_query, $basePath
+ * 首页：列出 config/config.php 中配置的 F-Droid 源 → 源总览。
+ * 变量：$title, $repos, $default_repo_id, $e, $t, $tn, $repo_url, $current_query, $basePath
  */
 /** @var callable $e */
 /** @var callable $t */
+/** @var callable $tn */
 /** @var string $basePath 站点挂载前缀（通常为空） */
 $p = $basePath ?? '';
+$repos = $repos ?? [];
 ob_start();
 ?>
 <section class="hero">
@@ -14,50 +16,47 @@ ob_start();
     <img src="<?= $e($p) ?>/assets/img/logo.svg" alt="" width="72" height="72">
   </div>
   <h1><?= $e($t('F-Droid 源浏览器')) ?></h1>
-  <p class="lead"><?= $e($t('输入任意 F-Droid 源地址，自动解析 index-v2.json，浏览源信息、全部应用与详情。')) ?></p>
-
-  <form class="repo-form" action="<?= $e($p) ?>/repo" method="get" data-repo-form>
-    <label class="sr-only" for="repo-url"><?= $e($t('F-Droid 源地址')) ?></label>
-    <div class="repo-input-row">
-      <input id="repo-url" name="url" type="text" inputmode="url" required
-             placeholder="<?= $e($t('例如 https://mirrors.tuna.tsinghua.edu.cn/fdroid/repo')) ?>"
-             value="<?= $e($prefill_url ?? '') ?>" spellcheck="false" autocomplete="off" autocapitalize="off">
-      <button class="btn btn-primary" type="submit"><?= $e($t('浏览该源')) ?></button>
-    </div>
-    <p class="hint"><?= $e($t('支持仓库根地址、含 /repo 子路径的地址，或直接粘贴 index-v2.json 链接。')) ?></p>
-  </form>
-
-  <div class="examples">
-    <span class="muted"><?= $e($t('示例：')) ?></span>
-    <a href="<?= $e($p) ?>/repo?url=<?= $e(rawurlencode('https://mirrors.tuna.tsinghua.edu.cn/fdroid/repo')) ?>">mirrors.tuna.tsinghua.edu.cn/fdroid/repo</a>
-  </div>
+  <p class="lead"><?= $e($t('从配置文件中选择 F-Droid 源，自动解析 index-v2.json，浏览源信息、全部应用与详情。')) ?></p>
 </section>
 
-<?php if (($recent ?? []) !== []): ?>
-<section class="panel">
+<section class="panel" id="configured-repos">
   <div class="panel-head">
-    <h2><?= $e($t('最近浏览的源')) ?></h2>
-    <span class="badge"><?= $e($tn('{count} 个源', '{count} 个源', count($recent))) ?></span>
+    <h2><?= $e($t('已配置的源')) ?></h2>
+    <span class="badge"><?= $e($tn('{count} 个源', '{count} 个源', count($repos))) ?></span>
   </div>
-  <ul class="repo-cards">
-    <?php foreach ($recent as $r): ?>
-      <li class="repo-card">
-        <a class="repo-card-main" href="<?= $e($p) ?>/repo?url=<?= $e(rawurlencode($r['url'])) ?>">
-          <span class="repo-card-name"><?= $e($r['name']) ?></span>
-          <span class="repo-card-url"><?= $e($r['url']) ?></span>
-          <?php if (!empty($r['description'])): ?><span class="repo-card-desc"><?= $e($r['description']) ?></span><?php endif; ?>
-        </a>
-        <div class="repo-card-meta">
-          <span class="chip"><?= $e($t('{count} 个应用', ['count' => number_format((int) $r['num_packages'])])) ?></span>
-          <?php if (!empty($r['fetched_at'])): ?>
-            <time datetime="<?= $e(gmdate('c', (int) $r['fetched_at'])) ?>"><?= $e($t('抓取于 {date}', ['date' => gmdate('Y-m-d H:i', (int) $r['fetched_at'])])) ?> UTC</time>
-          <?php endif; ?>
-        </div>
-      </li>
-    <?php endforeach; ?>
-  </ul>
+  <?php if ($repos === []): ?>
+    <div class="empty">
+      <h3><?= $e($t('尚未配置 F-Droid 源')) ?></h3>
+      <p class="muted"><?= $e($t('请在 config/config.php 的 repos 中添加至少一个源地址，然后刷新页面。')) ?></p>
+    </div>
+  <?php else: ?>
+    <ul class="repo-cards">
+      <?php foreach ($repos as $r): ?>
+        <li class="repo-card" data-repo-id="<?= $e($r['id']) ?>">
+          <a class="repo-card-main" href="<?= $e($p) ?>/repo?repo=<?= $e(rawurlencode($r['id'])) ?>">
+            <span class="repo-card-name">
+              <?= $e($r['name']) ?>
+              <?php if (!empty($r['is_default'])): ?><span class="badge"><?= $e($t('默认')) ?></span><?php endif; ?>
+            </span>
+            <span class="repo-card-url"><?= $e($r['url']) ?></span>
+            <?php if (!empty($r['description'])): ?><span class="repo-card-desc"><?= $e($r['description']) ?></span><?php endif; ?>
+          </a>
+          <div class="repo-card-meta">
+            <?php if (!empty($r['has_cache']) && $r['num_packages'] > 0): ?>
+              <span class="chip"><?= $e($t('{count} 个应用', ['count' => number_format((int) $r['num_packages'])])) ?></span>
+            <?php else: ?>
+              <span class="chip"><?= $e($t('尚未抓取')) ?></span>
+            <?php endif; ?>
+            <?php if (!empty($r['fetched_at'])): ?>
+              <time datetime="<?= $e(gmdate('c', (int) $r['fetched_at'])) ?>"><?= $e($t('抓取于 {date}', ['date' => gmdate('Y-m-d H:i', (int) $r['fetched_at'])])) ?> UTC</time>
+            <?php endif; ?>
+            <a class="btn btn-small btn-primary" href="<?= $e($p) ?>/repo?repo=<?= $e(rawurlencode($r['id'])) ?>"><?= $e($t('浏览该源')) ?></a>
+          </div>
+        </li>
+      <?php endforeach; ?>
+    </ul>
+  <?php endif; ?>
 </section>
-<?php endif; ?>
 
 <section class="feature-grid" aria-label="<?= $e($t('功能')) ?>">
   <div class="feature">

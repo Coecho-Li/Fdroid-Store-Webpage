@@ -8,7 +8,9 @@
 /** @var array<string,mixed> $app */
 $p = $basePath ?? '';
 $repoUrl = $url;
-$detailUrl = static fn(string $a, array $extra = []): string => $p . '/repo/app?' . http_build_query(['url' => $repoUrl, 'id' => $a] + $extra);
+$repoKey = isset($repo_key) && $repo_key !== '' ? (string) $repo_key : null;
+$repoSelector = $repoKey !== null ? ['repo' => $repoKey] : ['url' => $repoUrl];
+$detailUrl = static fn(string $a, array $extra = []): string => $p . '/repo/app?' . http_build_query($repoSelector + ['id' => $a] + $extra);
 $appLink = static fn(array $extra = []): string => $detailUrl((string) $app['id'], $extra);
 $icon = $app['icon'] ?? null;
 $iconHref = null;
@@ -37,7 +39,7 @@ ob_start();
 ?>
 <nav class="breadcrumb" aria-label="<?= $e($t('面包屑导航')) ?>">
   <a href="<?= $e($p) ?>/"><?= $e($t('首页')) ?></a><span aria-hidden="true">/</span>
-  <a href="<?= $e($p) ?>/repo?url=<?= $e(rawurlencode($repoUrl)) ?>"><?= $e($repo_name) ?></a><span aria-hidden="true">/</span>
+  <a href="<?= $e($p) ?>/repo?<?= $e(http_build_query($repoSelector)) ?>"><?= $e($repo_name) ?></a><span aria-hidden="true">/</span>
   <span aria-current="page"><?= $e($app['name']) ?></span>
 </nav>
 
@@ -79,7 +81,7 @@ ob_start();
           <span class="chip"><?= $e($t('收录于 {date}', ['date' => gmdate('Y-m-d', (int) floor($app['added'] / 1000))])) ?></span>
         <?php endif; ?>
         <?php foreach ($categories as $c): ?>
-          <a class="chip chip-cat" href="<?= $e($p) ?>/repo?<?= $e(http_build_query(['url' => $repoUrl, 'category' => $c['key']])) ?>"><?= $e($c['name']) ?></a>
+          <a class="chip chip-cat" href="<?= $e($p) ?>/repo?<?= $e(http_build_query($repoSelector + ['category' => $c['key']])) ?>"><?= $e($c['name']) ?></a>
         <?php endforeach; ?>
       </div>
       <?php if ($latest !== null && ($apk = $apkHref($latest['apkName'])) !== null): ?>
@@ -283,7 +285,7 @@ ob_start();
 
       <section class="panel">
         <h2><?= $e($t('数据')) ?></h2>
-        <p><a class="btn btn-small" href="<?= $e($p) ?>/api/package?url=<?= $e(rawurlencode($repoUrl)) ?>&amp;id=<?= $e(rawurlencode((string) $app['id'])) ?>&amp;lang=<?= $e($i18n->current()) ?>">JSON</a></p>
+        <p><a class="btn btn-small" href="<?= $e($p) ?>/api/package?<?= $e(http_build_query($repoSelector + ['id' => (string) $app['id'], 'lang' => $i18n->current()])) ?>">JSON</a></p>
       </section>
     </aside>
   </div>

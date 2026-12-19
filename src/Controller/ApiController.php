@@ -38,16 +38,22 @@ final class ApiController extends BaseController
             'storage' => $this->app->storage->describe(),
             'pdo_drivers' => $drivers,
             'allow_remote_fetch' => (bool) $this->app->config->get('allow_remote_fetch', true),
+            'repos' => array_values(array_map(
+                static fn(array $r): array => ['id' => $r['id'], 'name' => $r['name'], 'url' => $r['url']],
+                $this->app->repos(),
+            )),
+            'default_repo' => $this->app->defaultRepoId(),
         ]);
     }
 
     public function discover(array $m): \FdroidWeb\Http\Response
     {
-        $raw = (string) ($this->req->query('url') ?? '');
-        if ($raw === '') {
-            throw AppException::badRequest('缺少 url 参数');
+        $repo = $this->app->findRepo($this->repoIdentifier());
+        if ($repo === null) {
+            throw AppException::badRequest('未配置的源地址', '请从 config/config.php 的 repos 中选择已配置的源');
         }
-        $base = RepoFetcher::normalizeInput($raw);
+        $raw = $repo['url'];
+        $base = $raw;
         $http = $this->app->http->withTimeout(min(10, (int) $this->app->config->get('http_timeout', 20)));
         $checks = [];
         $probes = [
@@ -69,6 +75,7 @@ final class ApiController extends BaseController
             }
         }
         return \FdroidWeb\Http\Response::json([
+            'repo' => $repo['id'],
             'url' => $raw,
             'normalized' => $base,
             'has_index_v2' => $hasIndexV2,

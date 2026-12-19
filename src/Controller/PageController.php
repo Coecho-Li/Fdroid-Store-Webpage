@@ -8,7 +8,6 @@ use FdroidWeb\Core\AppException;
 use FdroidWeb\Core\Filesystem;
 use FdroidWeb\Repo\CatalogQuery;
 use FdroidWeb\Repo\Indexer;
-use FdroidWeb\Repo\RepoFetcher;
 use FdroidWeb\Repo\RepoInfo;
 
 /** 页面控制器：首页、源总览、应用详情、搜索、OpenSearch、健康检查。 */
@@ -16,12 +15,10 @@ final class PageController extends BaseController
 {
     public function home(array $m): \FdroidWeb\Http\Response
     {
-        $recent = $this->recentRepos();
-        $prefill = RepoFetcher::normalizeInput((string) ($this->req->query('url') ?? ''));
         return $this->html('home', [
             'title' => $this->app->i18n->t('F-Droid 源浏览器'),
-            'recent' => $recent,
-            'prefill_url' => $prefill,
+            'repos' => $this->configuredRepos(),
+            'default_repo_id' => $this->app->defaultRepoId(),
         ]);
     }
 
@@ -77,7 +74,8 @@ final class PageController extends BaseController
                 'size' => $this->app->i18n->t('体积最大'),
                 'size_asc' => $this->app->i18n->t('体积最小'),
             ],
-            'url' => $info->sourceUrl ?? RepoFetcher::normalizeInput((string) $this->req->query('url')),
+            'url' => $info->sourceUrl ?? ($resolved['repo']['url'] ?? ''),
+            'repo_key' => $resolved['repo']['id'] ?? null,
         ]));
     }
 
@@ -89,7 +87,7 @@ final class PageController extends BaseController
         $ref = $resolved['ref'];
         $pkgId = (string) ($this->req->query('id') ?? '');
         if ($pkgId === '') {
-            throw AppException::badRequest('缺少包名', '示例：/repo/app?url=<源地址>&id=org.fdroid.fdroid');
+            throw AppException::badRequest('缺少包名', '示例：/repo/app?repo=<源 ID>&id=org.fdroid.fdroid');
         }
         $pkg = $ref->package($pkgId);
         if ($pkg === null) {
@@ -104,7 +102,8 @@ final class PageController extends BaseController
             'title' => $model['name'] . ' – ' . $repoName,
             'repo_name' => $repoName,
             'info' => $info,
-            'url' => $info->sourceUrl ?? RepoFetcher::normalizeInput((string) $this->req->query('url')),
+            'url' => $info->sourceUrl ?? ($resolved['repo']['url'] ?? ''),
+            'repo_key' => $resolved['repo']['id'] ?? null,
             'pkg_id' => $pkgId,
             'app' => $model,
             'from_cache' => $resolved['from_cache'],
@@ -112,16 +111,15 @@ final class PageController extends BaseController
         ]));
     }
 
-    /** 独立搜索页：根据 url 与 q 渲染。 */
+    /** 独立搜索页：使用配置的源与 q 渲染；未指定源且无关键词时显示源选择页。 */
     public function search(array $m): \FdroidWeb\Http\Response
     {
-        $url = (string) ($this->req->query('url') ?? '');
-        if ($url === '') {
-            // 无源地址时显示全局搜索框
+        $q = (string) ($this->req->query('q') ?? '');
+        if ($this->repoIdentifier() === '' && ($q === '' || $this->app->defaultRepoId() === null)) {
             return $this->html('search_landing', $this->pageContext([
                 'title' => $this->app->i18n->t('搜索'),
-                'q' => (string) ($this->req->query('q') ?? ''),
-                'recent' => $this->recentRepos(),
+                'q' => $q,
+                'repos' => $this->configuredRepos(),
             ]));
         }
         return $this->repo($m);
@@ -131,12 +129,14 @@ final class PageController extends BaseController
     {
         $base = $this->app->baseUrl($_SERVER);
         $name = 'F-Droid Store Web';
+        $defaultRepo = $this->app->defaultRepoId();
+        $searchUrl = $base . '/repo?' . ($defaultRepo !== null ? 'repo=' . rawurlencode($defaultRepo) . '&' : '') . 'q={searchTerms}';
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
             . '<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">' . "\n"
             . '  <ShortName>' . \FdroidWeb\Core\App::e($name) . '</ShortName>' . "\n"
             . '  <Description>' . \FdroidWeb\Core\App::e($this->app->i18n->t('搜索 F-Droid 源内的应用')) . '</Description>' . "\n"
             . '  <InputEncoding>UTF-8</InputEncoding>' . "\n"
-            . '  <Url type="text/html" method="get" template="' . \FdroidWeb\Core\App::e($base . '/repo?url={searchTerms}&amp;q={searchTerms}') . '"/>' . "\n"
+            . '  <Url type="text/html" method="get" template="' . \FdroidWeb\Core\App::e($searchUrl) . '"/>' . "\n"
             . '</OpenSearchDescription>' . "\n";
         return \FdroidWeb\Http\Response::text($xml, 200, 'application/opensearchdescription+xml; charset=utf-8');
     }
@@ -601,26 +601,34 @@ final class PageController extends BaseController
         return $out;
     }
 
-    /** @return list<array{url:string, name:string, fetched_at:int, num_packages:int}> */
-    private function recentRepos(): array
+    /**
+     * 配置文件中声明的源，合并本地缓存信息（名称、包数、抓取时间）。
+     *
+     * @return list<array{id:string,name:string,url:string,description:string,fetched_at:int,num_packages:int,has_cache:bool,is_default:bool}>
+     */
+    private function configuredRepos(): array
     {
         $out = [];
         $preferred = $this->app->i18n->androidTags();
-        foreach (glob($this->app->dataDir . '/repos/*/repo.json') ?: [] as $file) {
-            $meta = Filesystem::readJson($file);
-            if ($meta === null || empty($meta['sourceUrl'])) {
-                continue;
-            }
-            $info = RepoInfo::fromArray($meta);
+        $defaultId = $this->app->defaultRepoId();
+        foreach ($this->app->repos() as $repo) {
+            $dir = $this->app->dataDir . '/repos/' . $repo['slug'];
+            $metaFile = $dir . '/repo.json';
+            $meta = is_file($metaFile) ? Filesystem::readJson($metaFile) : null;
+            $info = is_array($meta) ? RepoInfo::fromArray($meta) : null;
+            $indexName = $info !== null ? (string) ($info->nameFor($preferred) ?? '') : '';
+            $indexDesc = $info !== null ? (string) ($info->descriptionFor($preferred) ?? '') : '';
             $out[] = [
-                'url' => (string) $info->sourceUrl,
-                'name' => $info->nameFor($preferred),
-                'description' => $info->descriptionFor($preferred),
+                'id' => $repo['id'],
+                'name' => $repo['name'] !== '' ? $repo['name'] : ($indexName !== '' ? $indexName : $repo['id']),
+                'url' => $repo['url'],
+                'description' => $repo['description'] !== '' ? $repo['description'] : $indexDesc,
                 'fetched_at' => (int) ($info->fetchedAt ?? 0),
                 'num_packages' => (int) ($info->numPackages ?? 0),
+                'has_cache' => is_file($dir . '/index.json'),
+                'is_default' => $repo['id'] === $defaultId,
             ];
         }
-        usort($out, static fn($a, $b) => $b['fetched_at'] <=> $a['fetched_at']);
         return $out;
     }
 }

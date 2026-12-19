@@ -296,7 +296,14 @@ if (section('http: fixture server end-to-end')) {
     $up = @file_get_contents($fixtureBase . '/entry.json');
     T::ok(is_string($up) && str_contains($up, 'index-v2.json'), 'fixture server serves entry.json');
 
-    $cfg = Config::fromFile(dirname(__DIR__) . '/config/config.php')->with(['data_dir' => $tmpRoot . '/app-data']);
+    $cfg = Config::fromFile(dirname(__DIR__) . '/config/config.php')->with([
+        'data_dir' => $tmpRoot . '/app-data',
+        'repos' => [
+            'fixture' => ['name' => 'Fixture Test Repo', 'url' => $fixtureBase],
+            'unreachable' => 'http://127.0.0.1:1/nope',
+        ],
+        'default_repo' => 'fixture',
+    ]);
     $kernel = new Kernel($cfg, dirname(__DIR__));
 
     $get = static function (string $path, array $query = [], array $headers = [], array $cookies = []) use ($kernel): \FdroidWeb\Http\Response {
@@ -306,7 +313,8 @@ if (section('http: fixture server end-to-end')) {
     // home
     $r = $get('/', [], ['accept' => 'text/html']);
     T::eq($r->status, 200, 'home: 200');
-    T::contains($r->body, 'id="repo-url"', 'home: repo input');
+    T::contains($r->body, 'data-repo-id="fixture"', 'home: configured repo listed');
+    T::notContains($r->body, 'id="repo-url"', 'home: no arbitrary URL input');
     T::contains($r->body, 'lang-select', 'home: language selector');
     T::contains($r->body, 'zh_CN', 'home: zh_CN option listed');
 
@@ -388,15 +396,21 @@ if (section('http: fixture server end-to-end')) {
     $r = $get('/repo/app', ['url' => $fixtureBase, 'id' => 'no.such.app'], ['accept' => 'text/html']);
     T::eq($r->status, 404, 'app 404: status');
     T::contains($r->body, '应用不存在', 'app 404: message');
-    // missing url -> 400
+    // 配置的源：按 repo ID 访问
+    $r = $get('/repo', ['repo' => 'fixture'], ['accept' => 'text/html']);
+    T::eq($r->status, 200, 'repo by configured id: 200');
+    T::contains($r->body, 'repo=fixture', 'repo: internal links use configured repo id');
     $r = $get('/repo', [], ['accept' => 'text/html']);
-    T::eq($r->status, 400, 'repo no url: 400');
-    T::contains($r->body, '缺少源地址', 'repo no url: message');
-    // invalid url -> 400
+    T::eq($r->status, 200, 'repo no param uses default configured source: 200');
+    T::contains($r->body, 'Example Notes', 'repo no param default content');
+    // 未配置的源 ID / 任意地址 -> 400
+    $r = $get('/repo', ['repo' => 'not-configured'], ['accept' => 'text/html']);
+    T::eq($r->status, 400, 'repo unknown id: 400');
+    T::contains($r->body, '未配置的源地址', 'repo unknown id: message');
     $r = $get('/repo', ['url' => 'ftp://example.org/repo'], ['accept' => 'text/html']);
-    T::eq($r->status, 400, 'repo bad scheme: 400');
-    // unreachable repo -> 502 with suggestion
-    $r = $get('/repo', ['url' => 'http://127.0.0.1:1/nope'], ['accept' => 'text/html']);
+    T::eq($r->status, 400, 'repo unconfigured url: 400');
+    // 已配置但不可达的源 -> 502 with suggestion
+    $r = $get('/repo', ['repo' => 'unreachable'], ['accept' => 'text/html']);
     T::ok(in_array($r->status, [502], true), 'repo unreachable: 502 (got ' . $r->status . ')');
     T::contains($r->body, 'error-page', 'repo unreachable: error page rendered');
     // 404 unknown path
@@ -446,7 +460,10 @@ if (section('http: fixture server end-to-end')) {
     [$st, $d] = $api('/api/suggest', ['url' => $fixtureBase, 'q' => 'exam']);
     T::eq($st, 200, 'api suggest alias: 200');
     [$st, $d] = $api('/api/packages');
-    T::eq($st, 400, 'api packages no url: 400 json');
+    T::eq($st, 200, 'api packages default configured source: 200');
+    T::eq($d['total'], 5, 'api packages default: 5 packages');
+    [$st, $d] = $api('/api/packages', ['repo' => 'not-configured']);
+    T::eq($st, 400, 'api packages unknown repo: 400 json');
     T::ok(isset($d['error']['message']), 'api error: json message');
     [$st, $d] = $api('/api/meta');
     T::eq($st, 200, 'api meta: 200');
@@ -500,9 +517,13 @@ if (section('http: integrity failure')) {
     $pid = (int) trim((string) shell_exec($cmd));
     usleep(400000);
     try {
-        $cfg = Config::fromFile(dirname(__DIR__) . '/config/config.php')->with(['data_dir' => $tmpRoot . '/app-data-bad']);
+        $cfg = Config::fromFile(dirname(__DIR__) . '/config/config.php')->with([
+            'data_dir' => $tmpRoot . '/app-data-bad',
+            'repos' => ['bad' => 'http://127.0.0.1:8788'],
+            'default_repo' => 'bad',
+        ]);
         $kernel = new Kernel($cfg, dirname(__DIR__));
-        $r = $kernel->handle(new Request('GET', '/api/repo', ['url' => 'http://127.0.0.1:8788'], ['accept' => 'application/json'], []));
+        $r = $kernel->handle(new Request('GET', '/api/repo', ['repo' => 'bad'], ['accept' => 'application/json'], []));
         T::eq($r->status, 502, 'integrity: sha mismatch -> 502');
         $d = json_decode($r->body, true);
         T::contains((string) ($d['error']['message'] ?? ''), '校验失败', 'integrity: message explains sha mismatch');
@@ -517,6 +538,11 @@ if (section('http: fixture offline (no remote)')) {
     $cfg = Config::fromFile(dirname(__DIR__) . '/config/config.php')->with([
         'data_dir' => $tmpRoot . '/app-data-offline',
         'allow_remote_fetch' => false,
+        'repos' => [
+            'fixture' => $fixtureBase,
+            'other' => 'http://127.0.0.1:9999/other',
+        ],
+        'default_repo' => 'fixture',
     ]);
     $kernel = new Kernel($cfg, dirname(__DIR__));
     // 手动放入缓存后应可离线读取
@@ -529,11 +555,11 @@ if (section('http: fixture offline (no remote)')) {
     $info->fetchedAt = time();
     $info->numPackages = count($index['packages']);
     Filesystem::writeJson($dir . '/repo.json', $info->toArray());
-    $r = $kernel->handle(new Request('GET', '/repo', ['url' => $fixtureBase], ['accept' => 'text/html'], []));
-    T::eq($r->status, 200, 'offline: cached repo served');
+    $r = $kernel->handle(new Request('GET', '/repo', [], ['accept' => 'text/html'], []));
+    T::eq($r->status, 200, 'offline: cached default repo served');
     T::contains($r->body, 'Example Notes', 'offline: apps listed');
-    $r = $kernel->handle(new Request('GET', '/repo', ['url' => 'http://127.0.0.1:9999/other'], ['accept' => 'text/html'], []));
-    T::eq($r->status, 503, 'offline: unknown repo -> 503');
+    $r = $kernel->handle(new Request('GET', '/repo', ['repo' => 'other'], ['accept' => 'text/html'], []));
+    T::eq($r->status, 503, 'offline: configured but uncached repo -> 503');
 }
 
 // ---------------------------------------------------------------- auth/user error edge & helpers
@@ -617,7 +643,7 @@ if (section('real: tuna F-Droid index') && is_file('/tmp/opencode/tuna_index-v2.
     ]);
     $kernel = new Kernel($cfg, dirname(__DIR__));
     $t3 = microtime(true);
-    $r = $kernel->handle(new Request('GET', '/repo/app', ['url' => 'https://mirrors.tuna.tsinghua.edu.cn/fdroid/repo', 'id' => 'InfinityLoop1309.NewPipeEnhanced', 'lang' => 'zh-CN'], ['accept' => 'text/html'], []));
+    $r = $kernel->handle(new Request('GET', '/repo/app', ['repo' => 'tuna', 'id' => 'InfinityLoop1309.NewPipeEnhanced', 'lang' => 'zh-CN'], ['accept' => 'text/html'], []));
     $t4 = microtime(true);
     T::eq($r->status, 200, 'real: detail page 200');
     T::contains($r->body, 'PipePipe', 'real: detail page app name');

@@ -169,13 +169,4 @@
     });
   });
 
-  // 首页 URL 输入：自动去掉末尾斜杠并允许无协议输入
-  var repoInput = document.getElementById('repo-url');
-  if (repoInput) {
-    repoInput.addEventListener('blur', function () {
-      var v = repoInput.value.trim();
-      if (v && !/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = 'https://' + v;
-      repoInput.value = v.replace(/\/+$/, '');
-    });
-  }
 })();

@@ -127,6 +127,8 @@ final class Router
             '源地址格式无效' => $tr->t('源地址格式无效'),
             '仅支持 http/https 源地址' => $tr->t('仅支持 http/https 源地址'),
             '缺少源地址' => $tr->t('缺少源地址'),
+            '未配置 F-Droid 源' => $tr->t('未配置 F-Droid 源'),
+            '未配置的源地址' => $tr->t('未配置的源地址'),
             '缺少包名' => $tr->t('缺少包名'),
             '应用不存在' => $tr->t('应用不存在'),
             '当前环境禁止远程抓取索引且本地无缓存' => $tr->t('当前环境禁止远程抓取索引且本地无缓存'),
@@ -187,10 +189,15 @@ final class Router
                 continue;
             }
             $info = \FdroidWeb\Repo\RepoInfo::fromArray($meta);
+            $configured = $this->app->findRepo((string) $info->sourceUrl);
+            if ($configured === null) {
+                continue;
+            }
             $preferred = ['en-US', 'en'];
             $out[] = [
+                'id' => $configured['id'],
                 'url' => (string) $info->sourceUrl,
-                'name' => $info->nameFor($preferred),
+                'name' => $configured['name'] !== '' ? $configured['name'] : $info->nameFor($preferred),
                 'fetched_at' => (int) ($info->fetchedAt ?? 0),
                 'num_packages' => (int) ($info->numPackages ?? 0),
             ];

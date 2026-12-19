@@ -1,8 +1,9 @@
 # F-Droid Store Web
 
-一个现代化的 **只读** F-Droid 源浏览器：给定任意 F-Droid 仓库地址，自动读取
-`entry.json` / `index-v2.json`，展示源信息、全部包列表、搜索/筛选结果与应用详情页。
-不包含任何管理后台，也不会修改远端仓库。
+一个现代化的 **只读** F-Droid 源浏览器：在配置文件 `config/config.php` 中声明
+F-Droid 源地址后，自动读取该源的 `entry.json` / `index-v2.json`，展示源信息、全部包列表、
+搜索/筛选结果与应用详情页。不包含任何管理后台，也不会修改远端仓库。
+网页端不提供任意源地址输入，只有配置文件中声明的源可以被抓取和浏览。
 
 - **PHP 8.5+**，无 Composer / 框架运行时依赖
 - 默认 **纯文件存储**（不需要数据库）；可选 `sqlite` / `mysql` / `pgsql` 存储收藏夹
@@ -14,11 +15,11 @@
 
 | 页面 | 地址 | 说明 |
 | --- | --- | --- |
-| 首页 | `/` | 输入或选择最近使用的 F-Droid 源地址 |
-| 源总览 | `/repo?url=<源地址>` | 源信息、统计、分类 / 抗特性 / 许可证筛选、排序、分页、全部应用 |
-| 应用详情 | `/repo/app?url=<源地址>&id=<包名>` | 本地化简介与描述、截图、宣传图、版本历史、权限、签名者、抗特性、捐赠/源码链接 |
-| 搜索 | `/search?url=<源地址>&q=<关键词>` | 站内搜索 |
-| 自动补全 | `/api/suggest?url=<源地址>&q=<前缀>` | 输入框建议 |
+| 首页 | `/` | 列出 `config/config.php` 中配置的 F-Droid 源 |
+| 源总览 | `/repo?repo=<源 ID>`（省略时用默认源） | 源信息、统计、分类 / 抗特性 / 许可证筛选、排序、分页、全部应用 |
+| 应用详情 | `/repo/app?repo=<源 ID>&id=<包名>` | 本地化简介与描述、截图、宣传图、版本历史、权限、签名者、抗特性、捐赠/源码链接 |
+| 搜索 | `/search?repo=<源 ID>&q=<关键词>` | 站内搜索 |
+| 自动补全 | `/api/suggest?repo=<源 ID>&q=<前缀>` | 输入框建议 |
 | JSON API | `/api/repo`、`/api/packages`、`/api/package`、`/api/meta` 等 | 只读 JSON 接口 |
 | 媒体代理 | `/media?src=<图片 URL>` | 仅缓存嗅探为图片的响应，失败可回退占位 SVG |
 | OpenSearch | `/opensearch.xml` | 浏览器搜索插件 |
@@ -41,21 +42,33 @@
 
 ## 快速开始
 
+1. 在 `config/config.php` 的 `repos` 中填写要浏览的 F-Droid 源，例如：
+
+```php
+'repos' => [
+    'tuna' => [
+        'name' => 'F-Droid（清华 TUNA 镜像）',
+        'url' => 'https://mirrors.tuna.tsinghua.edu.cn/fdroid/repo',
+    ],
+    // 也支持直接用地址字符串：'official' => 'https://f-droid.org/repo',
+],
+'default_repo' => 'tuna',
+```
+
+2. 启动服务：
+
 ```bash
 # 开发时使用 PHP 内置服务器
 php -S 127.0.0.1:8080 -t public public/index.php
-
-# 打开 http://127.0.0.1:8080/
 ```
 
-示例：输入 `https://mirrors.tuna.tsinghua.edu.cn/fdroid/repo`，或直接访问：
+3. 打开 `http://127.0.0.1:8080/`，首页会列出配置的源；点击即可进入
+   `/repo?repo=tuna`。省略 `repo` 参数访问 `/repo`、`/repo/app?id=<包名>`、
+   `/api/repo` 时使用 `default_repo`（未设置时使用 `repos` 的第一个源）。
 
-```text
-http://127.0.0.1:8080/repo?url=https%3A%2F%2Fmirrors.tuna.tsinghua.edu.cn%2Ffdroid%2Frepo
-```
-
-首次访问会下载 `entry.json` 与 `index-v2.json` 到 `storage/repos/<slug>/` 并校验
-SHA-256；之后从本地缓存读取。缓存过期后仍可离线展示，带 `?refresh=1` 会强制刷新。
+首次访问会下载对应源的 `entry.json` 与 `index-v2.json` 到 `storage/repos/<slug>/`
+并校验 SHA-256；之后从本地缓存读取。缓存过期后仍可离线展示，带 `?refresh=1` 会强制刷新。
+兼容形式 `?url=<配置内的源地址>` 也可以定位到同一个已配置源，但不在配置中的地址会被拒绝（400）。
 
 ### 生产部署示例（nginx + php-fpm）
 
@@ -87,6 +100,8 @@ server {
 
 | 键 | 默认值 | 说明 |
 | --- | --- | --- |
+| `repos` | 见 `config/config.php` | 配置的 F-Droid 源列表：键为源 ID，值为地址字符串或 `['name'=>..., 'description'=>..., 'url'=>...]` |
+| `default_repo` | 首个源 ID | 未指定 `repo` 参数时使用的默认源 ID |
 | `data_dir` | `storage/` | 数据目录 |
 | `index_ttl` | `21600` | 索引缓存有效期（秒） |
 | `http_timeout` | `20` | 单次 HTTP 超时 |
@@ -142,7 +157,7 @@ php tests/run.php http            # 只跑名称包含 http 的测试段
 
 - i18n：`.po` 解析、`.mo` 生成（用 `msgunfmt` 与 Python `gettext` 实际加载验证）、语言协商与复数规则
 - 索引：fixture 仓库构建、搜索、筛选、抗特性并集、分页、facet、本地化回退
-- HTTP：fixture 静态服务器 + 应用 Kernel 端到端渲染、中文界面、API、收藏夹持久化、媒体代理
+- HTTP：配置源（`repo` ID 与默认源）、fixture 静态服务器 + 应用 Kernel 端到端渲染、中文界面、API、收藏夹持久化、媒体代理
 - 完整性校验：`entry.json` SHA-256 不一致时返回 502 且不写入损坏缓存
 - 离线模式：已缓存源可离线浏览，未缓存源返回 503
 - 真实索引（若存在 `/tmp/opencode/tuna_index-v2.json`）：5152 个包完整目录构建、

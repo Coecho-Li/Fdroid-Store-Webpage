@@ -7,6 +7,21 @@ return [
     'data_dir' => dirname(__DIR__) . '/storage',
     'app_name' => 'F-Droid Store Web',
     'app_version' => '1.0.0',
+
+    // 允许浏览的 F-Droid 源（网页端不提供任意地址输入，只在配置文件中声明）。
+    // 键名是源 ID（用于 /repo?repo=<ID>），值可以是地址字符串或 ['name'=>..., 'description'=>..., 'url'=>...]。
+    'repos' => [
+        'tuna' => [
+            'name' => 'F-Droid（清华 TUNA 镜像）',
+            'url' => 'https://mirrors.tuna.tsinghua.edu.cn/fdroid/repo',
+        ],
+        // 'official' => [
+        //     'name' => 'F-Droid 官方源',
+        //     'url' => 'https://f-droid.org/repo',
+        // ],
+    ],
+    // 默认选中的源 ID；省略时取 repos 的第一个
+    'default_repo' => 'tuna',
     // 索引缓存默认有效期（秒）；过期后仅在客户端/接口带 refresh 时强制刷新，过期但仍可用
     'index_ttl' => 21600,
     // 单个 HTTP 请求超时（秒）

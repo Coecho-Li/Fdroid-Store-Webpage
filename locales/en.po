@@ -24,9 +24,6 @@ msgstr "APK"
 msgid "APK SHA-256"
 msgstr "APK SHA-256"
 
-msgid "F-Droid 源地址"
-msgstr "F-Droid 源地址"
-
 msgid "F-Droid 源浏览器"
 msgstr "F-Droid 源浏览器"
 
@@ -91,6 +88,9 @@ msgstr "主镜像"
 msgid "仅支持 http/https 源地址"
 msgstr "仅支持 http/https 源地址"
 
+msgid "从配置文件中选择 F-Droid 源，自动解析 index-v2.json，浏览源信息、全部应用与详情。"
+msgstr "从配置文件中选择 F-Droid 源，自动解析 index-v2.json，浏览源信息、全部应用与详情。"
+
 msgid "仓库地址（address）"
 msgstr "仓库地址（address）"
 
@@ -106,14 +106,8 @@ msgstr "作者"
 msgid "作者网站"
 msgstr "作者网站"
 
-msgid "例如 https://mirrors.tuna.tsinghua.edu.cn/fdroid/repo"
-msgstr "例如 https://mirrors.tuna.tsinghua.edu.cn/fdroid/repo"
-
 msgid "信息"
 msgstr "信息"
-
-msgid "先在首页输入 F-Droid 源地址，或从下面选择最近的源，再进行搜索。"
-msgstr "先在首页输入 F-Droid 源地址，或从下面选择最近的源，再进行搜索。"
 
 msgid "全部"
 msgstr "全部"
@@ -202,11 +196,20 @@ msgstr "多语言"
 msgid "宣传图"
 msgstr "宣传图"
 
+msgid "尚未抓取"
+msgstr "尚未抓取"
+
+msgid "尚未配置 F-Droid 源"
+msgstr "尚未配置 F-Droid 源"
+
 msgid "已复制"
 msgstr "已复制"
 
 msgid "已更新"
 msgstr "已更新"
+
+msgid "已配置的源"
+msgstr "已配置的源"
 
 msgid "带抗特性"
 msgstr "带抗特性"
@@ -289,9 +292,6 @@ msgstr "搜索应用"
 msgid "搜索应用…"
 msgstr "搜索应用…"
 
-msgid "支持仓库根地址、含 /repo 子路径的地址，或直接粘贴 index-v2.json 链接。"
-msgstr "支持仓库根地址、含 /repo 子路径的地址，或直接粘贴 index-v2.json 链接。"
-
 msgid "支持开发者"
 msgstr "支持开发者"
 
@@ -328,6 +328,12 @@ msgstr "最近添加"
 msgid "服务器内部错误"
 msgstr "服务器内部错误"
 
+msgid "未配置 F-Droid 源"
+msgstr "未配置 F-Droid 源"
+
+msgid "未配置的源地址"
+msgstr "未配置的源地址"
+
 msgid "本次直接读取本地缓存；加 &refresh=1 可强制刷新"
 msgstr "本次直接读取本地缓存；加 &refresh=1 可强制刷新"
 
@@ -361,6 +367,9 @@ msgstr "源代码"
 msgid "源信息与校验"
 msgstr "源信息与校验"
 
+msgid "源地址"
+msgstr "源地址"
+
 msgid "源地址格式无效"
 msgstr "源地址格式无效"
 
@@ -393,9 +402,6 @@ msgstr "直接读取源的 entry.json 与 index-v2.json，校验 sha256，无需
 
 msgid "相关度"
 msgstr "相关度"
-
-msgid "示例："
-msgstr "示例："
 
 msgid "第 {page} / {pages} 页"
 msgstr "第 {page} / {pages} 页"
@@ -451,17 +457,17 @@ msgstr "该应用没有提供描述。"
 msgid "详情信息"
 msgstr "详情信息"
 
+msgid "请在 config/config.php 的 repos 中添加至少一个源地址，然后刷新页面。"
+msgstr "请在 config/config.php 的 repos 中添加至少一个源地址，然后刷新页面。"
+
+msgid "请选择已配置的 F-Droid 源，或直接在源页面中搜索应用。"
+msgstr "请选择已配置的 F-Droid 源，或直接在源页面中搜索应用。"
+
 msgid "跳到主要内容"
 msgstr "跳到主要内容"
 
 msgid "输入任意 F-Droid 源地址，浏览源信息、包列表与应用详情"
 msgstr "输入任意 F-Droid 源地址，浏览源信息、包列表与应用详情"
-
-msgid "输入任意 F-Droid 源地址，自动解析 index-v2.json，浏览源信息、全部应用与详情。"
-msgstr "输入任意 F-Droid 源地址，自动解析 index-v2.json，浏览源信息、全部应用与详情。"
-
-msgid "输入地址"
-msgstr "输入地址"
 
 msgid "返回首页"
 msgstr "返回首页"
@@ -498,3 +504,6 @@ msgstr "首选签名者"
 
 msgid "首页"
 msgstr "首页"
+
+msgid "默认"
+msgstr "默认"

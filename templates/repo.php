@@ -11,8 +11,11 @@
 $p = $basePath ?? '';
 $lang = $locale;
 $preferred = $app->i18n->androidTags();
-$qsBase = [
-    'url' => $url,
+$repoKey = isset($repo_key) && $repo_key !== '' ? (string) $repo_key : null;
+$repoSelector = $repoKey !== null ? ['repo' => $repoKey] : ['url' => (string) $url];
+$repoField = $repoKey !== null ? 'repo' : 'url';
+$repoValue = $repoKey !== null ? $repoKey : (string) $url;
+$qsBase = $repoSelector + [
     'q' => $result['q'],
     'category' => $result['category'],
     'anti' => $result['anti'],
@@ -76,7 +79,7 @@ ob_start();
         <span class="kv"><span class="k"><?= $e($t('抓取时间')) ?></span><time datetime="<?= $e(gmdate('c', (int) $fetched)) ?>"><?= $e(gmdate('Y-m-d H:i', (int) $fetched)) ?> UTC</time></span>
       <?php endif; ?>
       <a class="btn btn-small" href="<?= $e($buildUrl(['refresh' => '1'])) ?>" title="<?= $e($t('重新从源下载索引并校验 sha256')) ?>"><?= $e($t('刷新')) ?></a>
-      <a class="btn btn-small" href="<?= $e($p) ?>/api/repo?url=<?= $e(rawurlencode($url)) ?>&amp;lang=<?= $e($lang) ?>"><?= $e($t('JSON')) ?></a>
+      <a class="btn btn-small" href="<?= $e($p) ?>/api/repo?<?= $e(http_build_query($repoSelector + ['lang' => $lang])) ?>"><?= $e($t('JSON')) ?></a>
     </div>
   </div>
   <dl class="stat-grid">
@@ -91,7 +94,7 @@ ob_start();
   <summary><?= $e($t('源信息与校验')) ?></summary>
   <div class="source-details-body">
     <dl class="kv-grid">
-      <div><dt><?= $e($t('输入地址')) ?></dt><dd><code><?= $e($url) ?></code></dd></div>
+      <div><dt><?= $e($t('源地址')) ?></dt><dd><code><?= $e($url) ?></code></dd></div>
       <div><dt><?= $e($t('索引地址')) ?></dt><dd><code><?= $e($facts['index_url'] ?? '') ?></code></dd></div>
       <div><dt><?= $e($t('索引 SHA-256')) ?></dt><dd><code class="break"><?= $e($facts['index_sha256'] ?? '') ?></code></dd></div>
       <div><dt><?= $e($t('仓库地址（address）')) ?></dt><dd><code><?= $e($facts['address'] ?? '—') ?></code></dd></div>
@@ -116,7 +119,7 @@ ob_start();
 
 <section class="controls panel">
   <form class="filter-form" action="<?= $e($p) ?>/repo" method="get">
-    <input type="hidden" name="url" value="<?= $e($url) ?>">
+    <input type="hidden" name="<?= $e($repoField) ?>" value="<?= $e($repoValue) ?>">
     <?php if (($result['anti_mode'] ?? 'any') === 'clean'): ?>
       <input type="hidden" name="anti_mode" value="clean">
     <?php endif; ?>
@@ -180,16 +183,16 @@ ob_start();
       </div>
       <div class="filter-actions">
         <button class="btn btn-primary" type="submit"><?= $e($t('筛选')) ?></button>
-        <a class="btn" href="<?= $e($p) ?>/repo?url=<?= $e(rawurlencode($url)) ?>"><?= $e($t('重置')) ?></a>
+        <a class="btn" href="<?= $e($p) ?>/repo?<?= $e(http_build_query($repoSelector)) ?>"><?= $e($t('重置')) ?></a>
       </div>
     </div>
   </form>
   <p class="mode-tip muted">
     <?php if ($result['anti_mode'] === 'clean'): ?>
       <?= $e($t('当前处于“没有任何抗特性”模式：只显示不含任何抗特性的应用。')) ?>
-      <a href="<?= $e($p) ?>/repo?<?= $e(http_build_query(['url' => $url])) ?>"><?= $e($t('退出该模式')) ?></a>
+      <a href="<?= $e($p) ?>/repo?<?= $e(http_build_query($repoSelector)) ?>"><?= $e($t('退出该模式')) ?></a>
     <?php else: ?>
-      <a href="<?= $e($p) ?>/repo?<?= $e(http_build_query(['url' => $url, 'anti_mode' => 'clean'])) ?>"><?= $e($t('只看没有任何抗特性的应用')) ?> →</a>
+      <a href="<?= $e($p) ?>/repo?<?= $e(http_build_query($repoSelector + ['anti_mode' => 'clean'])) ?>"><?= $e($t('只看没有任何抗特性的应用')) ?> →</a>
     <?php endif; ?>
   </p>
 </section>
@@ -209,12 +212,12 @@ ob_start();
   <div class="empty panel">
     <h2><?= $e($t('没有匹配的应用')) ?></h2>
     <p><?= $e($t('试试更换关键词、清除筛选条件，或确认该源是否包含应用。')) ?></p>
-    <a class="btn" href="<?= $e($p) ?>/repo?url=<?= $e(rawurlencode($url)) ?>"><?= $e($t('清除筛选')) ?></a>
+    <a class="btn" href="<?= $e($p) ?>/repo?<?= $e(http_build_query($repoSelector)) ?>"><?= $e($t('清除筛选')) ?></a>
   </div>
 <?php else: ?>
   <ul class="app-grid">
     <?php foreach ($items as $item): ?>
-      <?= $render('partials/app_card', ['item' => $item, 'url' => $url, 'info' => $info, 'p' => $p, 'preferred' => $preferred]) ?>
+      <?= $render('partials/app_card', ['item' => $item, 'url' => $url, 'repo_key' => $repoKey, 'info' => $info, 'p' => $p, 'preferred' => $preferred]) ?>
     <?php endforeach; ?>
   </ul>
   <?php if ($result['pages'] > 1): ?>

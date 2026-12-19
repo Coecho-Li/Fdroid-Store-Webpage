@@ -9,6 +9,9 @@
 /** @var array<string,string> $locales */
 $p = $basePath ?? '';
 $repoUrl = $repo_url ?? '';
+$repoKey = (string) ($repo_key ?? '');
+$headerRepoField = $repoKey !== '' ? 'repo' : 'url';
+$headerRepoValue = $repoKey !== '' ? $repoKey : $repoUrl;
 $assetVer = '1.0.0';
 ?>
 <!doctype html>
@@ -40,7 +43,7 @@ $assetVer = '1.0.0';
       </span>
     </a>
     <form class="header-search" action="<?= $e($p) ?>/repo" method="get" role="search" autocomplete="off">
-      <input type="hidden" name="url" value="<?= $e($repoUrl) ?>">
+      <input type="hidden" name="<?= $e($headerRepoField) ?>" value="<?= $e($headerRepoValue) ?>">
       <label class="sr-only" for="header-q"><?= $e($t('搜索应用')) ?></label>
       <div class="search-field">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 105.3 14l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0010 2zm0 2a6 6 0 110 12 6 6 0 010-12z"/></svg>
@@ -48,7 +51,7 @@ $assetVer = '1.0.0';
                placeholder="<?= $e($t('搜索应用…')) ?>"
                value="<?= $e($current_query['q'] ?? '') ?>"
                data-suggest="1" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest-list"
-               <?= $repoUrl === '' ? 'disabled' : '' ?>>
+               <?= $headerRepoValue === '' ? 'disabled' : '' ?>>
         <div id="suggest-list" class="suggest-list" role="listbox" hidden></div>
       </div>
     </form>
