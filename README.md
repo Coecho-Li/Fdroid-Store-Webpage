@@ -86,9 +86,13 @@ php -S 127.0.0.1:8080 -t public public/index.php
 部署步骤（当前环境已安装 nginx 与 php8.5-fpm，但需要 root 权限写入系统配置）：
 
 ```bash
-cd /home/coecho/Projects/Fdroid-Store-Webpage
+# 在服务器上的项目目录执行
+cd /srv/Fdroid-Store-Webpage
 
-# 1) nginx 站点
+# 如果之前执行失败留下了悬空软链，先清掉，避免 nginx -t 报错
+sudo rm -f /etc/nginx/sites-enabled/fdroid-store-web
+
+# 1) nginx 站点（配置里的 root 是 /srv/Fdroid-Store-Webpage/public）
 sudo cp deploy/nginx-fdroid-web.conf /etc/nginx/sites-available/fdroid-store-web
 sudo ln -sf /etc/nginx/sites-available/fdroid-store-web /etc/nginx/sites-enabled/fdroid-store-web
 sudo nginx -t && sudo systemctl reload nginx
@@ -98,14 +102,14 @@ sudo cp deploy/php-fpm-99-fdroid-web.ini /etc/php/8.5/fpm/conf.d/99-fdroid-web.i
 sudo systemctl restart php8.5-fpm
 
 # 3) 权限：www-data 需要能读项目、能写 storage/
-#    注意 /home/coecho 当前是 700，www-data 无法遍历；二选一：
-#    A. 允许 www-data 进入 home（最简单）
-sudo chmod o+x /home/coecho
-sudo chown -R coecho:www-data /home/coecho/Projects/Fdroid-Store-Webpage/storage
-sudo chmod -R g+rwX /home/coecho/Projects/Fdroid-Store-Webpage/storage
-#    B. 或者复制到 /var/www/Fdroid-Store-Webpage 并把 nginx 的 root 改到该目录，
-#       再 chown/chmod storage 给 www-data。
+sudo chown -R coecho:www-data /srv/Fdroid-Store-Webpage/storage
+sudo chmod -R g+rwX /srv/Fdroid-Store-Webpage/storage
+# 确保目录/文件对其他用户可读可进入（若部署后 403 再检查）
+sudo chmod -R o+rX /srv/Fdroid-Store-Webpage
 ```
+
+如果服务器上的仓库还没有 `deploy/` 目录，先在 `/srv/Fdroid-Store-Webpage` 中
+`git pull` 更新到最新提交，再执行以上命令。
 
 完成后访问 `http://<服务器地址>:8081/`。如果 80/443 可用，把配置里的 `listen`
 改为 `80`（或加 SSL server 块）即可。静态资源由 nginx 直接返回，所有动态请求经
