@@ -12,3 +12,6 @@
 # Local editor / OS files
 .DS_Store
 *.swp
+
+# Local source list (keep server-specific repos out of git)
+/config/repos.php

@@ -736,6 +736,8 @@ if (section('real: tuna F-Droid index') && is_file('/tmp/opencode/tuna_index-v2.
     $cfg = Config::fromFile(dirname(__DIR__) . '/config/config.php')->with([
         'data_dir' => $tmpRoot . '/app-data-real',
         'allow_remote_fetch' => false,
+        'repos' => ['tuna' => ['name' => 'F-Droid (TUNA)', 'url' => $realUrl]],
+        'default_repo' => 'tuna',
     ]);
     $kernel = new Kernel($cfg, dirname(__DIR__));
     $t3 = microtime(true);

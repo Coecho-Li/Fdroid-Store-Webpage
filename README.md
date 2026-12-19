@@ -43,18 +43,28 @@ F-Droid 源地址后，自动读取该源的 `entry.json` / `index-v2.json`，�
 
 ## 快速开始
 
-1. 在 `config/config.php` 的 `repos` 中填写要浏览的 F-Droid 源，例如：
+1. 源列表独立保存在 `config/repos.php`（已 `gitignore`，不会被 `git pull` 覆盖）：
+
+```bash
+cp config/repos.example.php config/repos.php
+```
+
+然后编辑 `config/repos.php`：
 
 ```php
-'repos' => [
-    'tuna' => [
-        'name' => 'F-Droid（清华 TUNA 镜像）',
-        'url' => 'https://mirrors.tuna.tsinghua.edu.cn/fdroid/repo',
+return [
+    'repos' => [
+        'tuna' => [
+            'name' => 'F-Droid（清华 TUNA 镜像）',
+            'url' => 'https://mirrors.tuna.tsinghua.edu.cn/fdroid/repo',
+        ],
+        // 也支持直接用地址字符串：'official' => 'https://f-droid.org/repo',
     ],
-    // 也支持直接用地址字符串：'official' => 'https://f-droid.org/repo',
-],
-'default_repo' => 'tuna',
+    'default_repo' => 'tuna',
+];
 ```
+
+`config/config.php` 只保存应用级配置（缓存、主题、默认排序等）。
 
 2. 启动服务：
 
@@ -143,12 +153,10 @@ sudo systemctl restart php8.5-fpm
 
 ## 配置
 
-配置文件：`config/config.php`（返回 PHP 数组）。
+应用配置文件：`config/config.php`；源列表配置文件：`config/repos.php`（模板为 `config/repos.example.php`，已忽略，不随 git 覆盖）。
 
 | 键 | 默认值 | 说明 |
 | --- | --- | --- |
-| `repos` | 见 `config/config.php` | 配置的 F-Droid 源列表：键为源 ID，值为地址字符串或 `['name'=>..., 'description'=>..., 'url'=>..., 'fingerprint'=>..., 'website'=>..., 'badge'=>...]` |
-| `default_repo` | 首个源 ID | 未指定 `repo` 参数时使用的默认源 ID |
 | `default_sort` | `popular` | 列表默认排序：`popular`（热门估算）、`updated`、`added`、`name`、`version`、`size`、`size_asc`、`relevance`；热门按索引内更新活跃度、版本数与元数据完整度估算（F-Droid 索引不含真实下载量） |
 | `data_dir` | `storage/` | 数据目录 |
 | `index_ttl` | `21600` | 索引缓存有效期（秒） |

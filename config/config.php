@@ -8,26 +8,8 @@ return [
     'app_name' => 'F-Droid Store Web',
     'app_version' => '1.0.0',
 
-    // 允许浏览的 F-Droid 源（网页端不提供任意地址输入，只在配置文件中声明）。
-    // 键名是源 ID（用于 /source/<ID> 路径），值可以是地址字符串或 ['name'=>..., 'description'=>..., 'url'=>...]。
-    'repos' => [
-        'tuna' => [
-            'name' => 'F-Droid（清华 TUNA 镜像）',
-            'description' => '由组织维护的 F-Droid 官方应用源（此处填写展示用的名称与简介）。',
-            'url' => 'https://mirrors.tuna.tsinghua.edu.cn/fdroid/repo',
-            // 可选：F-Droid 源签名证书 SHA-256 指纹，用于生成 fdroidrepos:// 快速导入链接
-            // 'fingerprint' => 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-            // 可选：展示在源页面的官网链接与自定义徽标（默认显示“官方源”）
-            // 'website' => 'https://example.org/',
-            // 'badge' => '官方源',
-        ],
-        // 'official' => [
-        //     'name' => 'F-Droid 官方源',
-        //     'url' => 'https://f-droid.org/repo',
-        // ],
-    ],
-    // 默认选中的源 ID；省略时取 repos 的第一个
-    'default_repo' => 'tuna',
+    // 源列表在独立的 config/repos.php 中维护（模板见 config/repos.example.php，
+    // 已加入 .gitignore，git pull 不会覆盖服务器自己的源配置）。
     // 列表默认排序：popular（热门估算）/ updated / added / name / version / size / size_asc / relevance
     'default_sort' => 'popular',
     // 索引缓存默认有效期（秒）；过期后下次访问自动尝试更新，网页端不提供手动强制刷新

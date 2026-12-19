@@ -18,6 +18,16 @@ final class Config
         if (!is_array($data)) {
             throw new \RuntimeException('配置文件必须返回数组: ' . $file);
         }
+        // 源列表独立文件（不入 git），存在时覆盖 repos / default_repo 等源相关配置
+        $reposFile = dirname($file) . '/repos.php';
+        if (is_file($reposFile)) {
+            $reposData = require $reposFile;
+            if (is_array($reposData)) {
+                foreach ($reposData as $key => $value) {
+                    $data[$key] = $value;
+                }
+            }
+        }
         return new self($data);
     }
 
