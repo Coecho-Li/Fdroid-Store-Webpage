@@ -142,14 +142,53 @@ final class PageController extends BaseController
         ]));
     }
 
-    /** F-Droid webBaseUrl 兼容入口：/packages/<包名> 显示默认源的包详情。 */
+    /**
+     * F-Droid webBaseUrl 兼容入口：
+     *  - /source/<源 ID>/packages/<包名>：明确指定源
+     *  - /packages/<包名>：默认源优先，其次在已缓存的其他源中查找
+     */
     public function packages(array $m): \FdroidWeb\Http\Response
     {
         $pkgId = rawurldecode(trim((string) ($m['id'] ?? '')));
         if ($pkgId === '') {
             throw AppException::notFound('应用不存在');
         }
-        return $this->app(['id' => $pkgId]);
+        if (isset($m['repo']) && trim((string) $m['repo']) !== '') {
+            return $this->app(['repo' => (string) $m['repo'], 'id' => $pkgId]);
+        }
+        if ($this->repoIdentifier() !== '') {
+            return $this->app(['id' => $pkgId]);
+        }
+        $defaultId = $this->app->defaultRepoId();
+        $ordered = [];
+        if ($defaultId !== null) {
+            $ordered[] = $defaultId;
+        }
+        foreach (array_keys($this->app->repos()) as $id) {
+            if ($id !== $defaultId) {
+                $ordered[] = (string) $id;
+            }
+        }
+        foreach ($ordered as $id) {
+            $repo = $this->app->findRepo($id);
+            if ($repo === null) {
+                continue;
+            }
+            $dir = $this->app->dataDir . '/repos/' . $repo['slug'];
+            if (!is_file($dir . '/index.json')) {
+                continue;
+            }
+            try {
+                $ref = new \FdroidWeb\Repo\IndexRef($dir, $repo['url']);
+                $catalog = Indexer::catalog($ref);
+                if (isset($catalog[$pkgId])) {
+                    return $this->app(['repo' => $id, 'id' => $pkgId]);
+                }
+            } catch (\Throwable) {
+                continue;
+            }
+        }
+        throw AppException::notFound('应用不存在');
     }
 
     /** 独立搜索页：使用配置的源与 q 渲染；未指定源且无关键词时显示源选择页。 */

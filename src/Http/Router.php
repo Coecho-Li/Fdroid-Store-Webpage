@@ -16,7 +16,8 @@ use FdroidWeb\Repo\RepoFetcher;
  *   GET  /                              首页：源地址输入 + 最近/已保存源
  *   GET  /source/<源 ID>                  源总览：源信息、统计、分类/反特性 facet、全部应用
  *   GET  /source/<源 ID>/app/<包名>       应用详情
- *   GET  /packages/<包名>                 F-Droid webBaseUrl 兼容的包详情页
+ *   GET  /packages/<包名>                 F-Droid webBaseUrl 兼容包详情（默认/自动匹配源）
+ *   GET  /source/<源 ID>/packages/<包名> 多源场景下按源区分的 F-Droid 分享链接
  *   GET  /import?repo=<源 ID>            快速导入：302 到 fdroidrepos:// 深链
  *   GET  /search?repo=<源 ID>&q=<关键词> 站内搜索（也可在 /source 上带 q）
  *   GET  /api/repo?url=                 源信息 + 统计（JSON）
@@ -45,6 +46,7 @@ final class Router
         $r('GET', '#^/source/?$#', 'PageController', 'repo');
         $r('GET', '#^/source/app/?$#', 'PageController', 'app');
         $r('GET', '#^/source/(?P<repo>[A-Za-z0-9._-]+)/app/(?P<id>[^/]+)/?$#', 'PageController', 'app');
+        $r('GET', '#^/source/(?P<repo>[A-Za-z0-9._-]+)/packages/(?P<id>[^/]+)/?$#', 'PageController', 'packages');
         $r('GET', '#^/source/(?P<repo>[A-Za-z0-9._-]+)/?$#', 'PageController', 'repo');
         $r('GET', '#^/packages/(?P<id>[^/]+)/?$#', 'PageController', 'packages');
         $r('GET', '#^/import/?$#', 'PageController', 'import');

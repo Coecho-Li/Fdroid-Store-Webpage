@@ -19,6 +19,7 @@ F-Droid 源地址后，自动读取该源的 `entry.json` / `index-v2.json`，�
 | 源总览 | `/source/<源 ID>`（`/source` 使用默认源） | 官方源展示页：源图标/简介/统计、快速导入 F-Droid、分类 / 反特性 / 许可证筛选、排序、分页、全部应用 |
 | 快速导入源 | `/import/<源 ID>`（`/import` 使用默认源） | 302 跳转到 `fdroidrepos://...`，供分享或一键在 F-Droid 客户端中添加源；支持配置 fingerprint |
 | 应用详情 | `/source/<源 ID>/app/<包名>` | 本地化简介与描述、截图、宣传图、版本历史、权限、签名者、反特性、捐赠/源码链接 |
+| F-Droid 分享链接 | `/packages/<包名>`、`/source/<源 ID>/packages/<包名>` | 兼容 F-Droid `webBaseUrl` 生成的链接；多源时 `/packages/<包名>` 先找默认源再查其他已缓存源，也可用 `/source/<源 ID>/packages/<包名>` 明确指定源 |
 | 搜索 | `/source/<源 ID>?q=<关键词>`（`/search` 兼容） | 站内搜索 |
 | 自动补全 | `/api/suggest?repo=<源 ID>&q=<前缀>` | 输入框建议 |
 | JSON API | `/api/repo`、`/api/packages`、`/api/package`、`/api/meta` 等 | 只读 JSON 接口 |
@@ -76,6 +77,13 @@ php -S 127.0.0.1:8080 -t public public/index.php
 
 在 `config/repos.csv` 配置 `fingerprint`（F-Droid 源签名证书 SHA-256）后，源页面与 `/import/<源 ID>` 会生成带指纹的
 `fdroidrepos://` 快速导入链接；页面上同时提供“快速导入到 F-Droid”和复制导入链接按钮。
+
+### 多源部署建议
+- 网页内每个源有独立路径 `/source/<源 ID>`、`/source/<源 ID>/app/<包名>`，顶栏下拉菜单切换。
+- 如果多个 F-Droid 源共用一个域名，建议把每个源的 `webBaseUrl` 设置为
+  `https://域名/source/<源 ID>`（或 `https://域名/source/<源 ID>/packages/`），
+  F-Droid 生成的分享链接会变成 `/source/<源 ID>/packages/<包名>`，不会互相冲突。
+- 旧的 `/packages/<包名>` 仍兼容：先查默认源，找不到再按配置顺序查其他已缓存的源。
 
 源索引更新统一由命令行脚本 `bin/update.php` 完成（网页端不提供刷新，默认也不联网抓取）：
 

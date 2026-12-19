@@ -457,6 +457,24 @@ if (section('http: fixture server end-to-end')) {
     T::eq($rWeb->status, 200, 'packages alias trailing slash: 200');
     $rWeb = $get('/packages/no.such.package');
     T::eq($rWeb->status, 404, 'packages alias missing package: 404');
+    $rWeb = $get('/packages/org.example.notes', ['repo' => 'fixture']);
+    T::eq($rWeb->status, 200, 'packages alias explicit repo query: 200');
+    $rWeb = $get('/source/fixture/packages/org.example.notes');
+    T::eq($rWeb->status, 200, 'packages alias under source path: 200');
+    // 多源：默认源没有缓存/没有该包时，从其他已缓存源中找到
+    $multiCfg = new Config(array_replace(Config::fromFile(dirname(__DIR__) . '/config/config.php')->all(), [
+        'data_dir' => $tmpRoot . '/app-data',
+        'allow_remote_fetch' => false,
+        'repos' => [
+            'empty-default' => ['name' => 'Empty', 'url' => 'http://127.0.0.1:1/empty'],
+            'fixture' => ['name' => 'Fixture', 'url' => $fixtureBase],
+        ],
+        'default_repo' => 'empty-default',
+    ]));
+    $multiKernel = new Kernel($multiCfg, dirname(__DIR__));
+    $rMulti = $multiKernel->handle(new Request('GET', '/packages/org.example.notes', [], ['accept' => 'text/html'], []));
+    T::eq($rMulti->status, 200, 'packages alias multi-source fallback: 200');
+    T::contains($rMulti->body, 'Example Notes', 'packages alias multi-source fallback: app rendered');
     T::contains($r->body, $fixtureBase . '/org.example.notes_20000.apk', 'app: APK link');
     T::contains($r->body, 'android.permission.WRITE_EXTERNAL_STORAGE', 'app: permissions listed');
     T::contains($r->body, '测试版', 'app zh: release channel localized');
