@@ -43,26 +43,23 @@ F-Droid 源地址后，自动读取该源的 `entry.json` / `index-v2.json`，�
 
 ## 快速开始
 
-1. 源列表独立保存在 `config/repos.php`（已 `gitignore`，不会被 `git pull` 覆盖）：
+1. 源列表独立保存在 CSV 表格 `config/repos.csv`（已 `gitignore`，不会被 `git pull` 覆盖）：
 
 ```bash
-cp config/repos.example.php config/repos.php
+cp config/repos.example.csv config/repos.csv
 ```
 
-然后编辑 `config/repos.php`：
+表格列：`id,name,url,description,fingerprint,website,badge,default`
 
-```php
-return [
-    'repos' => [
-        'tuna' => [
-            'name' => 'F-Droid（清华 TUNA 镜像）',
-            'url' => 'https://mirrors.tuna.tsinghua.edu.cn/fdroid/repo',
-        ],
-        // 也支持直接用地址字符串：'official' => 'https://f-droid.org/repo',
-    ],
-    'default_repo' => 'tuna',
-];
+```csv
+id,name,url,description,fingerprint,website,badge,default
+tuna,F-Droid（清华 TUNA 镜像）,https://mirrors.tuna.tsinghua.edu.cn/fdroid/repo,官方 F-Droid 应用源,,,官方源,1
+spark,Spark ORG 官方源,https://fdroid.sparkorg.dpdns.org/repo,Spark ORG 官方源,,,,,
 ```
+
+- `default` 列填 `1` / `true` / `yes` 表示默认源；都不填时取第一行。
+- `description` 含逗号时用双引号包住；以 `#` 开头的行会被忽略。
+- `fingerprint` 可选，用于生成带指纹的 `fdroidrepos://` 快速导入链接。
 
 `config/config.php` 只保存应用级配置（缓存、主题、默认排序等）。
 
@@ -153,7 +150,7 @@ sudo systemctl restart php8.5-fpm
 
 ## 配置
 
-应用配置文件：`config/config.php`；源列表配置文件：`config/repos.php`（模板为 `config/repos.example.php`，已忽略，不随 git 覆盖）。
+应用配置文件：`config/config.php`；源列表配置文件：`config/repos.csv`（模板为 `config/repos.example.csv`，已忽略，不随 git 覆盖）。
 
 | 键 | 默认值 | 说明 |
 | --- | --- | --- |

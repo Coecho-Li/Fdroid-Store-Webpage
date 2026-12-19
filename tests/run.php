@@ -672,6 +672,25 @@ if (section('misc: helpers & error objects')) {
     T::eq($pick, null, 'RepoInfo::pick: empty');
     $pick = RepoInfo::pick(['de' => 'Hallo', 'en-US' => 'Hello'], ['zh-CN']);
     T::eq($pick, 'Hello', 'RepoInfo::pick: falls back to English before arbitrary language');
+    // CSV 源列表解析
+    $csvFile = $tmpRoot . '/repos-test.csv';
+    file_put_contents($csvFile, "\xEF\xBB\xBFid,name,url,description,fingerprint,website,badge,default\n"
+        . "foo,Foo,https://example.org/repo,\"Desc, with comma\",AA BB,https://foo.example/,Official,1\n"
+        . "# comment line\n"
+        . "bar,Bar,https://bar.example/repo,,,,,\n");
+    $csvRepos = Config::parseReposCsv($csvFile);
+    T::eq($csvRepos['default_repo'] ?? null, 'foo', 'csv repos: default column');
+    T::eq($csvRepos['repos']['foo']['description'] ?? null, 'Desc, with comma', 'csv repos: quoted description');
+    T::eq($csvRepos['repos']['foo']['fingerprint'] ?? null, 'AABB', 'csv repos: fingerprint whitespace removed');
+    T::eq(array_keys($csvRepos['repos']), ['foo', 'bar'], 'csv repos: rows parsed');
+    $csvCfgDir = $tmpRoot . '/csv-config';
+    Filesystem::ensureDir($csvCfgDir);
+    file_put_contents($csvCfgDir . '/config.php', "<?php return ['app_name' => 'CSV Test'];\n");
+    copy($csvFile, $csvCfgDir . '/repos.csv');
+    $csvCfg = Config::fromFile($csvCfgDir . '/config.php');
+    T::eq($csvCfg->get('repos.foo.url'), 'https://example.org/repo', 'csv repos: Config::fromFile merges repos.csv');
+    T::eq($csvCfg->get('default_repo'), 'foo', 'csv repos: Config::fromFile merges default_repo');
+
     $blankInfo = new \FdroidWeb\Repo\RepoInfo();
     T::eq($blankInfo->antiFeatureName('Ads', ['zh-CN']), '广告', 'antiFeature: builtin zh name fallback');
     T::eq($blankInfo->antiFeatureDescription('Tracking', ['zh-CN']), '此应用会记录并报告你的活动', 'antiFeature: builtin zh description fallback');

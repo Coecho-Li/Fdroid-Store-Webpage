@@ -1,0 +1,13 @@
+# 源列表 CSV 表格（复制为 config/repos.csv 后修改；该文件已 gitignore，不会被 git pull 覆盖）
+# 列说明：
+# id: 源唯一 ID（用于 /source/<id> 路径，仅建议字母数字 . _ -）
+# name: 展示名称
+# url: 源地址（源根地址，或含 /repo 的地址）
+# description: 简介（可选；包含逗号时用双引号包住）
+# fingerprint: 源签名证书 SHA-256（可选，用于 fdroidrepos:// 快速导入链接）
+# website: 官网链接（可选）
+# badge: 徽标文字（可选，默认“官方源”）
+# default: 设为 1/true/yes 表示默认源；没有标记时取第一行
+id,name,url,description,fingerprint,website,badge,default
+tuna,F-Droid（清华 TUNA 镜像）,https://mirrors.tuna.tsinghua.edu.cn/fdroid/repo,由组织维护的 F-Droid 应用源,,,官方源,1
+# spark,Spark ORG 官方源,https://fdroid.sparkorg.dpdns.org/repo,Spark ORG 官方 F-Droid 源,,https://sparkorg.dpdns.org/,官方源,

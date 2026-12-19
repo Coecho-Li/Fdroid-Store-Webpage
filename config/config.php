@@ -8,7 +8,7 @@ return [
     'app_name' => 'F-Droid Store Web',
     'app_version' => '1.0.0',
 
-    // 源列表在独立的 config/repos.php 中维护（模板见 config/repos.example.php，
+    // 源列表在独立的 config/repos.csv 表格中维护（模板见 config/repos.example.csv，
     // 已加入 .gitignore，git pull 不会覆盖服务器自己的源配置）。
     // 列表默认排序：popular（热门估算）/ updated / added / name / version / size / size_asc / relevance
     'default_sort' => 'popular',
