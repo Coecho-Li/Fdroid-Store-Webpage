@@ -12,10 +12,11 @@ $p = $basePath ?? '';
 $lang = $locale;
 $preferred = $app->i18n->androidTags();
 $repoKey = isset($repo_key) && $repo_key !== '' ? (string) $repo_key : null;
+$sourcePath = $repoKey !== null ? $p . '/source/' . rawurlencode($repoKey) : $p . '/source';
 $repoSelector = $repoKey !== null ? ['repo' => $repoKey] : ['url' => (string) $url];
 $repoField = $repoKey !== null ? 'repo' : 'url';
 $repoValue = $repoKey !== null ? $repoKey : (string) $url;
-$qsBase = $repoSelector + [
+$qsBase = [
     'q' => $result['q'],
     'category' => $result['category'],
     'anti' => $result['anti'],
@@ -25,7 +26,7 @@ $qsBase = $repoSelector + [
     'page' => $result['page'],
     'per_page' => $result['per_page'],
 ];
-$buildUrl = static function (array $overrides = []) use ($p, $qsBase): string {
+$buildUrl = static function (array $overrides = []) use ($p, $qsBase, $sourcePath): string {
     $qs = array_merge($qsBase, $overrides);
     if (($qs['per_page'] ?? 30) == 30) {
         unset($qs['per_page']);
@@ -46,7 +47,7 @@ $buildUrl = static function (array $overrides = []) use ($p, $qsBase): string {
         }
     }
     $qs = array_filter($qs, static fn($v) => $v !== '' && $v !== [] && $v !== null);
-    return $p . '/source?' . http_build_query($qs);
+    return $sourcePath . ($qs !== [] ? '?' . http_build_query($qs) : '');
 };
 $ts = $facts['timestamp'];
 $fetched = $facts['fetched_at'];
@@ -163,8 +164,10 @@ ob_start();
 </details>
 
 <section class="controls panel">
-  <form class="filter-form" action="<?= $e($p) ?>/source" method="get">
-    <input type="hidden" name="<?= $e($repoField) ?>" value="<?= $e($repoValue) ?>">
+  <form class="filter-form" action="<?= $e($sourcePath) ?>" method="get">
+    <?php if ($repoKey === null): ?>
+      <input type="hidden" name="<?= $e($repoField) ?>" value="<?= $e($repoValue) ?>">
+    <?php endif; ?>
     <?php if (($result['anti_mode'] ?? 'any') === 'clean'): ?>
       <input type="hidden" name="anti_mode" value="clean">
     <?php endif; ?>
@@ -228,16 +231,16 @@ ob_start();
       </div>
       <div class="filter-actions">
         <button class="btn btn-primary" type="submit"><?= $e($t('筛选')) ?></button>
-        <a class="btn" href="<?= $e($p) ?>/source?<?= $e(http_build_query($repoSelector)) ?>"><?= $e($t('重置')) ?></a>
+        <a class="btn" href="<?= $e($sourcePath) ?>"><?= $e($t('重置')) ?></a>
       </div>
     </div>
   </form>
   <p class="mode-tip muted">
     <?php if ($result['anti_mode'] === 'clean'): ?>
       <?= $e($t('当前处于“没有任何抗特性”模式：只显示不含任何抗特性的应用。')) ?>
-      <a href="<?= $e($p) ?>/source?<?= $e(http_build_query($repoSelector)) ?>"><?= $e($t('退出该模式')) ?></a>
+      <a href="<?= $e($sourcePath) ?>"><?= $e($t('退出该模式')) ?></a>
     <?php else: ?>
-      <a href="<?= $e($p) ?>/source?<?= $e(http_build_query($repoSelector + ['anti_mode' => 'clean'])) ?>"><?= $e($t('只看没有任何抗特性的应用')) ?> →</a>
+      <a href="<?= $e($sourcePath . '?' . http_build_query(['anti_mode' => 'clean'])) ?>"><?= $e($t('只看没有任何抗特性的应用')) ?> →</a>
     <?php endif; ?>
   </p>
 </section>
@@ -257,7 +260,7 @@ ob_start();
   <div class="empty panel">
     <h2><?= $e($t('没有匹配的应用')) ?></h2>
     <p><?= $e($t('试试更换关键词、清除筛选条件，或确认该源是否包含应用。')) ?></p>
-    <a class="btn" href="<?= $e($p) ?>/source?<?= $e(http_build_query($repoSelector)) ?>"><?= $e($t('清除筛选')) ?></a>
+    <a class="btn" href="<?= $e($sourcePath) ?>"><?= $e($t('清除筛选')) ?></a>
   </div>
 <?php else: ?>
   <ul class="app-grid">

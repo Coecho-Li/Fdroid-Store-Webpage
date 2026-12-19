@@ -318,6 +318,9 @@ msgstr "架构"
 msgid "正在加载…"
 msgstr "正在加载…"
 
+msgid "正在同步索引"
+msgstr "正在同步索引"
+
 msgid "每页"
 msgstr "每页"
 
@@ -390,8 +393,14 @@ msgstr "索引 SHA-256"
 msgid "索引体积"
 msgstr "索引体积"
 
+msgid "索引同步失败"
+msgstr "索引同步失败"
+
 msgid "索引地址"
 msgstr "索引地址"
+
+msgid "索引已同步"
+msgstr "索引已同步"
 
 msgid "索引校验失败：index-v2.json 的 sha256 与 entry.json 不一致"
 msgstr "索引校验失败：index-v2.json 的 sha256 与 entry.json 不一致"

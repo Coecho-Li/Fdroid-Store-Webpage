@@ -9,8 +9,14 @@
 $p = $basePath ?? '';
 $repoUrl = $url;
 $repoKey = isset($repo_key) && $repo_key !== '' ? (string) $repo_key : null;
+$sourcePath = $repoKey !== null ? $p . '/source/' . rawurlencode($repoKey) : $p . '/source';
 $repoSelector = $repoKey !== null ? ['repo' => $repoKey] : ['url' => $repoUrl];
-$detailUrl = static fn(string $a, array $extra = []): string => $p . '/source/app?' . http_build_query($repoSelector + ['id' => $a] + $extra);
+$detailUrl = static function (string $a, array $extra = []) use ($p, $repoKey, $sourcePath, $repoUrl): string {
+    if ($repoKey !== null) {
+        return $sourcePath . '/app/' . rawurlencode($a) . ($extra !== [] ? '?' . http_build_query($extra) : '');
+    }
+    return $p . '/source/app?' . http_build_query(['url' => $repoUrl, 'id' => $a] + $extra);
+};
 $appLink = static fn(array $extra = []): string => $detailUrl((string) $app['id'], $extra);
 $icon = $app['icon'] ?? null;
 $iconHref = null;
@@ -44,7 +50,7 @@ ob_start();
 ?>
 <nav class="breadcrumb" aria-label="<?= $e($t('面包屑导航')) ?>">
   <a href="<?= $e($p) ?>/"><?= $e($t('首页')) ?></a><span aria-hidden="true">/</span>
-  <a href="<?= $e($p) ?>/source?<?= $e(http_build_query($repoSelector)) ?>"><?= $e($repo_name) ?></a><span aria-hidden="true">/</span>
+  <a href="<?= $e($sourcePath) ?>"><?= $e($repo_name) ?></a><span aria-hidden="true">/</span>
   <span aria-current="page"><?= $e($app['name']) ?></span>
 </nav>
 
@@ -86,7 +92,7 @@ ob_start();
           <span class="chip"><?= $e($t('收录于 {date}', ['date' => gmdate('Y-m-d', (int) floor($app['added'] / 1000))])) ?></span>
         <?php endif; ?>
         <?php foreach ($categories as $c): ?>
-          <a class="chip chip-cat" href="<?= $e($p) ?>/source?<?= $e(http_build_query($repoSelector + ['category' => $c['key']])) ?>"><?= $e($c['name']) ?></a>
+          <a class="chip chip-cat" href="<?= $e($sourcePath . '?' . http_build_query(['category' => $c['key']])) ?>"><?= $e($c['name']) ?></a>
         <?php endforeach; ?>
       </div>
       <?php if ($latest !== null && ($apk = $apkHref($latest['apkName'])) !== null): ?>

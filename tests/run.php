@@ -318,7 +318,7 @@ if (section('http: fixture server end-to-end')) {
     // home redirects directly to default source
     $r = $get('/', [], ['accept' => 'text/html']);
     T::eq($r->status, 302, 'home: 302 to default source');
-    T::contains((string) ($r->headers['Location'] ?? ''), '/source?repo=fixture', 'home: redirect target');
+    T::contains((string) ($r->headers['Location'] ?? ''), '/source/fixture', 'home: redirect target');
     $rHead = $kernel->handle(new Request('HEAD', '/', [], ['accept' => 'text/html'], []));
     T::eq($rHead->status, 302, 'home: HEAD 302');
     T::eq($rHead->body, '', 'home: HEAD empty body');
@@ -327,6 +327,10 @@ if (section('http: fixture server end-to-end')) {
     $r = $get('/source', [], ['accept' => 'text/html']);
     T::eq($r->status, 200, 'source: default 200');
     T::contains($r->body, 'id="source-select"', 'source: topbar source switcher present for multiple repos');
+    T::contains($r->body, 'class="repo-topbar"', 'source: topbar repo identity present');
+    T::contains($r->body, 'data-sync-state="ok"', 'source: topbar sync state success');
+    T::contains($r->body, 'sync-ok', 'source: topbar green success class');
+    T::contains($r->body, 'icon-tabler-refresh', 'source: topbar refresh svg');
     T::notContains($r->body, 'id="repo-url"', 'source: no arbitrary URL input');
     T::contains($r->body, 'lang-select', 'source: language selector');
     T::contains($r->body, 'zh_CN', 'source: zh_CN option listed');
@@ -337,7 +341,7 @@ if (section('http: fixture server end-to-end')) {
     T::eq($r->status, 200, 'repo: 200 (got ' . $r->status . ' ' . substr(strip_tags($r->body), 0, 200) . ')');
     T::contains($r->body, 'Example Test Repo', 'repo: repo name rendered');
     T::contains($r->body, 'fdroidrepos://127.0.0.1:8787/fakerepo?fingerprint=AABBCC', 'repo: F-Droid client deep link');
-    T::contains($r->body, '/import?repo=fixture', 'repo: quick import link displayed');
+    T::contains($r->body, '/import/fixture', 'repo: quick import link displayed');
     T::contains($r->body, 'https://example.org/fixture', 'repo: official website link');
     T::contains($r->body, 'class="repo-showcase panel"', 'repo: showcase hero rendered');
     T::contains($r->body, 'fallback=1', 'repo: media fallback query present');
@@ -359,13 +363,13 @@ if (section('http: fixture server end-to-end')) {
     T::notContains($rSingle->body, 'id="source-select"', 'source: source switcher hidden when only one repo');
 
     // 快速导入链接：网页链接 302 到 F-Droid 客户端 deep link
-    $rImport = $get('/import', ['repo' => 'fixture']);
-    T::eq($rImport->status, 302, 'import: 302 to F-Droid client scheme');
+    $rImport = $get('/import/fixture');
+    T::eq($rImport->status, 302, 'import: path route 302 to F-Droid client scheme');
     T::eq($rImport->headers['Location'] ?? '', 'fdroidrepos://127.0.0.1:8787/fakerepo?fingerprint=AABBCCDDEEFF00112233445566778899AABBCCDDEEFF00112233445566778899', 'import: deep link with fingerprint');
     $rImportSingle = $singleKernel->handle(new Request('GET', '/import', [], ['accept' => 'text/html'], []));
     T::eq($rImportSingle->status, 302, 'import: default source works');
     T::contains($rImportSingle->headers['Location'] ?? '', 'fdroidrepos://127.0.0.1:8787/fakerepo', 'import: default deep link');
-    $rImportBad = $get('/import', ['repo' => 'not-configured']);
+    $rImportBad = $get('/import/not-configured');
     T::eq($rImportBad->status, 400, 'import: unknown source rejected');
     T::ok(($r2 = $get('/source', ['url' => $fixtureBase]))->status === 200 && str_contains($r2->body, 'badge-cache'), 'repo: second load from cache');
     $took = microtime(true) - $start;
@@ -431,14 +435,21 @@ if (section('http: fixture server end-to-end')) {
     T::contains($r->body, 'Example Authors', 'app: author name');
     T::contains($r->body, 'aa' . str_repeat('0', 62), 'app: signer hash shown');
 
+    // app detail via per-source path
+    $r = $get('/source/fixture/app/org.example.notes', ['lang' => 'zh-CN']);
+    T::eq($r->status, 200, 'app path route: 200');
+    T::contains($r->body, '小巧的笔记应用', 'app path route: localized summary');
+    T::contains($r->body, '/source/fixture/app/org.example.notes', 'app path route: self path');
     // app detail: unknown package -> 404 page
     $r = $get('/source/app', ['url' => $fixtureBase, 'id' => 'no.such.app'], ['accept' => 'text/html']);
     T::eq($r->status, 404, 'app 404: status');
     T::contains($r->body, '应用不存在', 'app 404: message');
     // 配置的源：按 repo ID 访问
+    $r = $get('/source/fixture', [], ['accept' => 'text/html']);
+    T::eq($r->status, 200, 'repo path route by configured id: 200');
+    T::contains($r->body, '/source/fixture', 'repo: internal links use source path');
     $r = $get('/source', ['repo' => 'fixture'], ['accept' => 'text/html']);
-    T::eq($r->status, 200, 'repo by configured id: 200');
-    T::contains($r->body, 'repo=fixture', 'repo: internal links use configured repo id');
+    T::eq($r->status, 200, 'repo query alias still works: 200');
     $r = $get('/repo', [], ['accept' => 'text/html']);
     T::eq($r->status, 404, 'repo: /repo path reserved for mirror, not routed');
     $r = $get('/source', [], ['accept' => 'text/html']);

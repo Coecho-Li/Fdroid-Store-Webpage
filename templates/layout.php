@@ -13,10 +13,34 @@ $repoUrl = $repo_url ?? '';
 $repoKey = (string) ($repo_key ?? '');
 $currentRepoKey = (string) ($current_repo_key ?? $repoKey);
 $configuredRepos = $configured_repos ?? [];
+$sourceBase = $currentRepoKey !== '' ? $p . '/source/' . rawurlencode($currentRepoKey) : $p . '/source';
+$headerRepo = is_array($header_repo ?? null) ? $header_repo : [];
+$headerRepoName = trim((string) ($headerRepo['name'] ?? ''));
+$headerRepoIcon = trim((string) ($headerRepo['icon_url'] ?? ''));
+if ($headerRepoName === '') {
+    $selectedCfg = $currentRepoKey !== '' ? ($configuredRepos[$currentRepoKey] ?? null) : null;
+    $headerRepoName = is_array($selectedCfg) && trim((string) ($selectedCfg['name'] ?? '')) !== ''
+        ? (string) $selectedCfg['name']
+        : ($currentRepoKey !== '' ? $currentRepoKey : 'F-Droid');
+}
+$syncState = $headerRepo['sync_state'] ?? 'ok';
+if (!in_array($syncState, ['ok', 'error', 'syncing'], true)) {
+    $syncState = 'ok';
+}
+$syncTitle = match ($syncState) {
+    'error' => $t('索引同步失败'),
+    'syncing' => $t('正在同步索引'),
+    default => $t('索引已同步'),
+};
+$syncSvg = match ($syncState) {
+    'error' => '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-refresh-alert" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /><path d="M12 9l0 3" /><path d="M12 15l.01 0" /></svg>',
+    'syncing' => '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-refresh-dot" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg>',
+    default => '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-refresh" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></svg>',
+};
 $headerRepoField = $currentRepoKey !== '' ? 'repo' : 'url';
 $headerRepoValue = $currentRepoKey !== '' ? $currentRepoKey : $repoUrl;
 $langAction = $p . (($current_path ?? '/') ?: '/');
-$assetVer = '1.1.0';
+$assetVer = '1.2.0';
 ?>
 <!doctype html>
 <html lang="<?= $e(str_replace('_', '-', (string) $locale)) ?>">
@@ -39,28 +63,42 @@ $assetVer = '1.1.0';
 <a class="skip-link" href="#main"><?= $e($t('跳到主要内容')) ?></a>
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="<?= $e($p) ?>/" title="<?= $e($t('F-Droid 源浏览器')) ?>">
+    <a class="brand" href="<?= $e($sourceBase) ?>" title="<?= $e($t('F-Droid 源浏览器')) ?>">
       <img src="<?= $e($p) ?>/assets/img/logo.svg" alt="" width="32" height="32">
       <span class="brand-text">
         <strong>F-Droid</strong>
         <small><?= $e($t('源浏览器')) ?></small>
       </span>
     </a>
-    <?php if (count($configuredRepos) > 1): ?>
-      <form class="source-switch" method="get" action="<?= $e($p) ?>/source" data-source-form>
+    <div class="repo-topbar" data-sync-state="<?= $e($syncState) ?>">
+      <span class="repo-topbar-icon" aria-hidden="true">
+        <?php if ($headerRepoIcon !== ''): ?>
+          <img src="<?= $e($headerRepoIcon) ?>" alt="" width="32" height="32" onerror="this.onerror=null;this.src='<?= $e($p) ?>/assets/img/logo.svg'">
+        <?php else: ?>
+          <img src="<?= $e($p) ?>/assets/img/logo.svg" alt="" width="32" height="32">
+        <?php endif; ?>
+      </span>
+      <span class="repo-topbar-text">
+        <strong class="repo-topbar-name"><?= $e($headerRepoName) ?></strong>
+        <span class="sync-state sync-<?= $e($syncState) ?>" title="<?= $e($syncTitle) ?>" aria-label="<?= $e($syncTitle) ?>">
+          <?= $syncSvg ?>
+          <span class="sync-text"><?= $e($syncTitle) ?></span>
+        </span>
+      </span>
+      <?php if (count($configuredRepos) > 1): ?>
         <label class="sr-only" for="source-select"><?= $e($t('选择源')) ?></label>
-        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v2H4V5zm0 6h16v2H4v-2zm0 6h16v2H4v-2z"/></svg>
-        <select id="source-select" name="repo" onchange="this.form.submit()">
+        <select id="source-select" class="source-select" data-source-select aria-label="<?= $e($t('选择源')) ?>">
           <?php foreach ($configuredRepos as $code => $repo): ?>
             <?php $label = trim((string) ($repo['name'] ?? '')) !== '' ? (string) $repo['name'] : (string) $code; ?>
-            <option value="<?= $e((string) $code) ?>"<?= (string) $code === $currentRepoKey ? ' selected' : '' ?>><?= $e($label) ?></option>
+            <option value="<?= $e($p . '/source/' . rawurlencode((string) $code)) ?>"<?= (string) $code === $currentRepoKey ? ' selected' : '' ?>><?= $e($label) ?></option>
           <?php endforeach; ?>
         </select>
-        <noscript><button type="submit" class="btn btn-small"><?= $e($t('切换')) ?></button></noscript>
-      </form>
-    <?php endif; ?>
-    <form class="header-search" action="<?= $e($p) ?>/source" method="get" role="search" autocomplete="off">
-      <input type="hidden" name="<?= $e($headerRepoField) ?>" value="<?= $e($headerRepoValue) ?>">
+      <?php endif; ?>
+    </div>
+    <form class="header-search" action="<?= $e($sourceBase) ?>" method="get" role="search" autocomplete="off">
+      <?php if ($currentRepoKey === ''): ?>
+        <input type="hidden" name="<?= $e($headerRepoField) ?>" value="<?= $e($headerRepoValue) ?>">
+      <?php endif; ?>
       <label class="sr-only" for="header-q"><?= $e($t('搜索应用')) ?></label>
       <div class="search-field">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 105.3 14l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0010 2zm0 2a6 6 0 110 12 6 6 0 010-12z"/></svg>

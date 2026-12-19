@@ -257,23 +257,52 @@ final class RepoFetcher
         }
         $cached = $this->loadCached($inputUrl);
         if (!$force && $cached !== null && !$cached['info']->isStale($ttl)) {
-            return $cached + ['from_cache' => true];
+            return $cached + ['from_cache' => true, 'sync_state' => $this->readSyncState($inputUrl)];
         }
         if (!$this->allowRemote) {
             if ($cached !== null) {
-                return $cached + ['from_cache' => true];
+                return $cached + ['from_cache' => true, 'sync_state' => $this->readSyncState($inputUrl)];
             }
             throw new AppException('当前环境禁止远程抓取索引且本地无缓存', 503);
         }
+        $this->writeSyncState($inputUrl, 'syncing');
         try {
             $fresh = $this->download($inputUrl, $logger);
-            return $fresh + ['from_cache' => false];
+            $this->writeSyncState($inputUrl, 'ok');
+            return $fresh + ['from_cache' => false, 'sync_state' => 'ok'];
         } catch (AppException $e) {
-            // 远程失败但有过期缓存：降级返回旧缓存（页面会标注过期/抓取失败）
+            $this->writeSyncState($inputUrl, 'error');
+            // 远程失败但有过期缓存：降级返回旧缓存（页面会显示同步失败状态）
             if ($cached !== null) {
-                return $cached + ['from_cache' => true, 'stale' => true];
+                return $cached + ['from_cache' => true, 'stale' => true, 'sync_state' => 'error'];
             }
             throw $e;
+        }
+    }
+
+    /** 读取 sync.json 里的同步状态；syncing 超过 120 秒视为上次异常中断，按 ok 处理。 */
+    public function readSyncState(string $inputUrl): string
+    {
+        $file = $this->repoDir($inputUrl) . '/sync.json';
+        $data = Filesystem::readJson($file);
+        if (!is_array($data)) {
+            return 'ok';
+        }
+        $state = isset($data['state']) && is_string($data['state']) ? $data['state'] : 'ok';
+        if ($state === 'syncing' && time() - (int) ($data['at'] ?? 0) > 120) {
+            return 'ok';
+        }
+        return in_array($state, ['ok', 'error', 'syncing'], true) ? $state : 'ok';
+    }
+
+    private function writeSyncState(string $inputUrl, string $state): void
+    {
+        $dir = $this->repoDir($inputUrl);
+        try {
+            Filesystem::ensureDir($dir);
+            Filesystem::writeJson($dir . '/sync.json', ['state' => $state, 'at' => time()]);
+        } catch (\Throwable) {
+            // 状态文件仅用于顶栏展示，失败不影响主流程
         }
     }
 

@@ -23,8 +23,8 @@ ob_start();
   <div class="error-actions">
     <a class="btn btn-primary" href="<?= $e($p) ?>/"><?= $e($t('返回首页')) ?></a>
     <?php if ($queryRepoLabel !== null): ?>
-      <?php $retryQuery = $queryRepoKey !== null ? ['repo' => $queryRepoKey, 'refresh' => '1'] : ['url' => $queryRepoUrl, 'refresh' => '1']; ?>
-      <a class="btn" href="<?= $e($p) ?>/source?<?= $e(http_build_query($retryQuery)) ?>"><?= $e($t('强制刷新重试')) ?></a>
+      <?php $retryHref = $queryRepoKey !== null ? $p . '/source/' . rawurlencode($queryRepoKey) . '?refresh=1' : $p . '/source?' . http_build_query(['url' => $queryRepoUrl, 'refresh' => '1']); ?>
+      <a class="btn" href="<?= $e($retryHref) ?>"><?= $e($t('强制刷新重试')) ?></a>
     <?php endif; ?>
   </div>
 </section>
@@ -34,7 +34,7 @@ ob_start();
   <ul class="repo-cards">
     <?php foreach ($recent as $r): ?>
       <li class="repo-card">
-        <a class="repo-card-main" href="<?= $e($p) ?>/source?<?= $e(http_build_query(isset($r['id']) ? ['repo' => $r['id']] : ['url' => $r['url']])) ?>">
+        <a class="repo-card-main" href="<?= $e(isset($r['id']) ? $p . '/source/' . rawurlencode((string) $r['id']) : $p . '/source?' . http_build_query(['url' => $r['url']])) ?>">
           <span class="repo-card-name"><?= $e($r['name']) ?></span>
           <span class="repo-card-url"><?= $e($r['url']) ?></span>
         </a>

@@ -121,6 +121,13 @@
     });
   }
 
+  // ---- 顶栏源切换 ----
+  Array.prototype.forEach.call(document.querySelectorAll('[data-source-select]'), function (sel) {
+    sel.addEventListener('change', function () {
+      if (sel.value) window.location.href = sel.value;
+    });
+  });
+
   // ---- 复制按钮 ----
   document.addEventListener('click', function (ev) {
     var btn = ev.target.closest ? ev.target.closest('[data-copy]') : null;

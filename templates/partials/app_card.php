@@ -15,7 +15,9 @@ if ($iconName !== null && $iconName !== '') {
         : (($base !== '') ? $base . '/' . ltrim($iconName, '/') : null);
 }
 $repoKey = isset($repo_key) && $repo_key !== '' ? (string) $repo_key : null;
-$repoSelector = $repoKey !== null ? ['repo' => $repoKey] : ['url' => (string) ($url ?? '')];
+$detailHref = $repoKey !== null
+    ? $p . '/source/' . rawurlencode($repoKey) . '/app/' . rawurlencode((string) $item['id'])
+    : $p . '/source/app?' . http_build_query(['url' => (string) ($url ?? ''), 'id' => (string) $item['id']]);
 $iconHref = $iconRemote !== null
     ? $p . '/media?' . http_build_query(['src' => $iconRemote, 'fallback' => '1', 'label' => (string) $item['name']])
     : $p . '/assets/img/app-placeholder.svg';
@@ -27,7 +29,7 @@ $updated = $item['updated'] ?? null;
 $size = $item['size'] ?? null;
 ?>
 <li class="app-card">
-  <a class="app-card-link" href="<?= $e($p) ?>/source/app?<?= $e(http_build_query($repoSelector + ['id' => (string) $item['id']])) ?>">
+  <a class="app-card-link" href="<?= $e($detailHref) ?>">
     <img class="app-icon" src="<?= $e($iconHref) ?>" alt="" width="64" height="64" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='<?= $e($p) ?>/assets/img/app-placeholder.svg'">
     <div class="app-card-body">
       <div class="app-card-title">

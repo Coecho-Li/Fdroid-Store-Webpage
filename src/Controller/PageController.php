@@ -17,7 +17,7 @@ final class PageController extends BaseController
     {
         $default = $this->app->defaultRepoId();
         if ($default !== null) {
-            return \FdroidWeb\Http\Response::redirect('/source?repo=' . rawurlencode($default), 302);
+            return \FdroidWeb\Http\Response::redirect('/source/' . rawurlencode($default), 302);
         }
         return $this->html('home', [
             'title' => $this->app->i18n->t('F-Droid 源浏览器'),
@@ -29,7 +29,7 @@ final class PageController extends BaseController
     /** 源总览 + 应用列表（搜索/分类/抗特性/排序/分页）。 */
     public function repo(array $m): \FdroidWeb\Http\Response
     {
-        $resolved = $this->requireRepo();
+        $resolved = $this->requireRepo(isset($m['repo']) ? (string) $m['repo'] : null);
         $info = $resolved['info'];
         $ref = $resolved['ref'];
         $preferred = $this->app->i18n->androidTags();
@@ -63,7 +63,7 @@ final class PageController extends BaseController
         $facts['badge'] = $repoCfg['badge'] ?? '';
         $repoIcon = Indexer::iconEntry($info->icon, $preferred);
         $fdroidUrl = $this->fdroidReposLink($repoCfg);
-        $importUrl = $this->absoluteUrl('/import?repo=' . rawurlencode((string) ($repoCfg['id'] ?? '')));
+        $importUrl = $this->absoluteUrl('/import/' . rawurlencode((string) ($repoCfg['id'] ?? '')));
         $title = $result['q'] !== '' ? $this->app->i18n->t('“{q}”的搜索结果', ['q' => $result['q']]) : $repoName;
         return $this->html('repo', $this->pageContext([
             'title' => $title,
@@ -93,18 +93,22 @@ final class PageController extends BaseController
             ],
             'url' => $info->sourceUrl ?? ($resolved['repo']['url'] ?? ''),
             'repo_key' => $resolved['repo']['id'] ?? null,
+            'current_repo_key' => $resolved['repo']['id'] ?? '',
+            'header_repo' => $this->headerRepoData($resolved, $preferred),
         ]));
     }
 
     /** 应用详情页。 */
     public function app(array $m): \FdroidWeb\Http\Response
     {
-        $resolved = $this->requireRepo();
+        $resolved = $this->requireRepo(isset($m['repo']) ? (string) $m['repo'] : null);
         $info = $resolved['info'];
         $ref = $resolved['ref'];
-        $pkgId = (string) ($this->req->query('id') ?? '');
+        $pkgId = isset($m['id']) && trim((string) $m['id']) !== ''
+            ? rawurldecode(trim((string) $m['id']))
+            : (string) ($this->req->query('id') ?? '');
         if ($pkgId === '') {
-            throw AppException::badRequest('缺少包名', '示例：/source/app?repo=<源 ID>&id=org.fdroid.fdroid');
+            throw AppException::badRequest('缺少包名', '示例：/source/<源 ID>/app/org.fdroid.fdroid');
         }
         $pkg = $ref->package($pkgId);
         if ($pkg === null) {
@@ -121,6 +125,8 @@ final class PageController extends BaseController
             'info' => $info,
             'url' => $info->sourceUrl ?? ($resolved['repo']['url'] ?? ''),
             'repo_key' => $resolved['repo']['id'] ?? null,
+            'current_repo_key' => $resolved['repo']['id'] ?? '',
+            'header_repo' => $this->headerRepoData($resolved, $preferred),
             'pkg_id' => $pkgId,
             'app' => $model,
             'from_cache' => $resolved['from_cache'],
@@ -145,7 +151,7 @@ final class PageController extends BaseController
     /** 快速导入源：302 跳转到 F-Droid 客户端的 fdroidrepos:// 深链。 */
     public function import(array $m): \FdroidWeb\Http\Response
     {
-        $repo = $this->app->findRepo($this->repoIdentifier());
+        $repo = $this->app->findRepo($this->repoIdentifier(isset($m['repo']) ? (string) $m['repo'] : null));
         if ($repo === null) {
             if ($this->app->repos() === []) {
                 throw new AppException('未配置 F-Droid 源', 503, '请在 config/config.php 的 repos 中添加至少一个源地址');
@@ -164,7 +170,7 @@ final class PageController extends BaseController
         $base = $this->app->baseUrl($_SERVER);
         $name = 'F-Droid Store Web';
         $defaultRepo = $this->app->defaultRepoId();
-        $searchUrl = $base . '/source?' . ($defaultRepo !== null ? 'repo=' . rawurlencode($defaultRepo) . '&' : '') . 'q={searchTerms}';
+        $searchUrl = $base . '/source/' . ($defaultRepo !== null ? rawurlencode($defaultRepo) : '') . '?q={searchTerms}';
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
             . '<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">' . "\n"
             . '  <ShortName>' . \FdroidWeb\Core\App::e($name) . '</ShortName>' . "\n"

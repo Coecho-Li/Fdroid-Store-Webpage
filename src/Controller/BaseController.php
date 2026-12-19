@@ -23,9 +23,12 @@ abstract class BaseController
         protected Request $req,
     ) {}
 
-    /** 当前请求指定的源标识：优先 ?repo=<配置 ID>，兼容配置内地址的 ?url= 形式。 */
-    protected function repoIdentifier(): string
+    /** 当前请求指定的源标识：路径 /source/<ID> 优先，其次 ?repo=，兼容配置内地址的 ?url=。 */
+    protected function repoIdentifier(?string $routeRepo = null): string
     {
+        if ($routeRepo !== null && trim($routeRepo) !== '') {
+            return rawurldecode(trim($routeRepo));
+        }
         $repo = $this->req->query('repo');
         if (is_string($repo) && trim($repo) !== '') {
             return trim($repo);
@@ -37,12 +40,51 @@ abstract class BaseController
     /**
      * 从配置中解析源（带缓存、强制刷新）；空标识使用默认源，未配置的源抛 400。
      *
-     * @return array{info:RepoInfo, ref:IndexRef, from_cache:bool, stale?:bool, repo:array<string,mixed>}
+     * @return array{info:RepoInfo, ref:IndexRef, from_cache:bool, stale?:bool, sync_state?:string, repo:array<string,mixed>}
      */
-    protected function requireRepo(): array
+    protected function requireRepo(?string $routeRepo = null): array
     {
         $force = (string) ($this->req->query('refresh') ?? '') === '1';
-        return $this->app->resolveRepo($this->repoIdentifier(), $force);
+        return $this->app->resolveRepo($this->repoIdentifier($routeRepo), $force);
+    }
+
+    /**
+     * 顶栏展示的当前源信息（图标 + 名称 + 索引同步状态）。
+     *
+     * @param array{info:RepoInfo, repo:array<string,mixed>, sync_state?:string} $resolved
+     * @param list<string> $preferred
+     * @return array{id:string,name:string,icon_url:string,sync_state:string}
+     */
+    protected function headerRepoData(array $resolved, array $preferred): array
+    {
+        $cfg = $resolved['repo'];
+        $info = $resolved['info'];
+        $name = trim((string) ($info->nameFor($preferred) ?? ''));
+        if ($name === '') {
+            $name = trim((string) ($cfg['name'] ?? '')) ?: (string) ($cfg['id'] ?? '');
+        }
+        $icon = \FdroidWeb\Repo\Indexer::iconEntry($info->icon, $preferred);
+        $iconUrl = '';
+        if (is_array($icon) && isset($icon['name']) && is_string($icon['name']) && trim($icon['name']) !== '') {
+            $iconName = trim($icon['name']);
+            $base = (string) ($info->indexBase ?? '');
+            $remote = preg_match('#^https?://#i', $iconName)
+                ? $iconName
+                : ($base !== '' ? $base . '/' . ltrim($iconName, '/') : '');
+            if ($remote !== '') {
+                $iconUrl = '/media?' . http_build_query(['src' => $remote, 'fallback' => '1', 'label' => $name]);
+            }
+        }
+        $state = (string) ($resolved['sync_state'] ?? 'ok');
+        if (!in_array($state, ['ok', 'error', 'syncing'], true)) {
+            $state = 'ok';
+        }
+        return [
+            'id' => (string) ($cfg['id'] ?? ''),
+            'name' => $name,
+            'icon_url' => $iconUrl,
+            'sync_state' => $state,
+        ];
     }
 
     /** 页面通用上下文：导航所需数据、当前语言。 */

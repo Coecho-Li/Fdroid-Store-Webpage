@@ -15,11 +15,11 @@ F-Droid 源地址后，自动读取该源的 `entry.json` / `index-v2.json`，�
 
 | 页面 | 地址 | 说明 |
 | --- | --- | --- |
-| 首页 | `/` | 直接 302 进入默认源页面（多源时可在顶栏下拉切换，单源时隐藏下拉菜单） |
-| 源总览 | `/source?repo=<源 ID>`（省略时用默认源） | 官方源展示页：源图标/简介/统计、快速导入 F-Droid、分类 / 抗特性 / 许可证筛选、排序、分页、全部应用 |
-| 快速导入源 | `/import?repo=<源 ID>` | 302 跳转到 `fdroidrepos://...`，供分享或一键在 F-Droid 客户端中添加源；支持配置 fingerprint |
-| 应用详情 | `/source/app?repo=<源 ID>&id=<包名>` | 本地化简介与描述、截图、宣传图、版本历史、权限、签名者、抗特性、捐赠/源码链接 |
-| 搜索 | `/search?repo=<源 ID>&q=<关键词>` | 站内搜索 |
+| 首页 | `/` | 直接 302 进入默认源路径 `/source/<默认源 ID>`（顶栏显示当前源图标/名称/索引同步状态；多源时下拉切换，单源时隐藏下拉菜单） |
+| 源总览 | `/source/<源 ID>`（`/source` 使用默认源） | 官方源展示页：源图标/简介/统计、快速导入 F-Droid、分类 / 抗特性 / 许可证筛选、排序、分页、全部应用 |
+| 快速导入源 | `/import/<源 ID>`（`/import` 使用默认源） | 302 跳转到 `fdroidrepos://...`，供分享或一键在 F-Droid 客户端中添加源；支持配置 fingerprint |
+| 应用详情 | `/source/<源 ID>/app/<包名>` | 本地化简介与描述、截图、宣传图、版本历史、权限、签名者、抗特性、捐赠/源码链接 |
+| 搜索 | `/source/<源 ID>?q=<关键词>`（`/search` 兼容） | 站内搜索 |
 | 自动补全 | `/api/suggest?repo=<源 ID>&q=<前缀>` | 输入框建议 |
 | JSON API | `/api/repo`、`/api/packages`、`/api/package`、`/api/meta` 等 | 只读 JSON 接口 |
 | 媒体代理 | `/media?src=<图片 URL>` | 仅缓存嗅探为图片的响应，失败可回退占位 SVG |
@@ -63,11 +63,12 @@ F-Droid 源地址后，自动读取该源的 `entry.json` / `index-v2.json`，�
 php -S 127.0.0.1:8080 -t public public/index.php
 ```
 
-3. 打开 `http://127.0.0.1:8080/`，首页会列出配置的源；点击即可进入
-   `/source?repo=tuna`。省略 `repo` 参数访问 `/source`、`/source/app?id=<包名>`、
-   `/api/repo` 时使用 `default_repo`（未设置时使用 `repos` 的第一个源）。
+3. 打开 `http://127.0.0.1:8080/`，会自动进入默认源 `/source/tuna`（`default_repo`
+   对应 `repos` 的键；未设置时使用第一个源）。每个源有独立路径
+   `/source/<源 ID>` 与 `/source/<源 ID>/app/<包名>`；多源时顶栏提供下拉菜单切换，
+   只有一个源时自动隐藏。旧的 `/source?repo=<ID>`、`/source/app?id=<包名>` 仍兼容。
 
-配置 `fingerprint`（F-Droid 源签名证书 SHA-256）后，源页面与 `/import?repo=<ID>` 会生成带指纹的
+配置 `fingerprint`（F-Droid 源签名证书 SHA-256）后，源页面与 `/import/<源 ID>` 会生成带指纹的
 `fdroidrepos://` 快速导入链接；页面上同时提供“快速导入到 F-Droid”和复制导入链接按钮。
 
 首次访问会下载对应源的 `entry.json` 与 `index-v2.json` 到 `storage/repos/<slug>/`
