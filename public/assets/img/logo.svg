@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="F-Droid">
+  <rect width="64" height="64" rx="14" fill="#2f7d32"/>
+  <path d="M32 10l17 9.8v19.6L32 49.2 15 39.4V19.8z" fill="none" stroke="#e8f5e3" stroke-width="3.4" stroke-linejoin="round"/>
+  <circle cx="26" cy="27" r="2.6" fill="#e8f5e3"/>
+  <circle cx="38" cy="27" r="2.6" fill="#e8f5e3"/>
+  <path d="M25 35c4.6 3.6 9.4 3.6 14 0" fill="none" stroke="#e8f5e3" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M15 20l-5-4M49 20l5-4" stroke="#e8f5e3" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

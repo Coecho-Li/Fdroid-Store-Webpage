@@ -1,0 +1,11 @@
+# Runtime data: cached indexes, repo metadata, media cache, compiled .mo files
+/storage/*
+!/storage/.gitkeep
+
+# Generated test fixtures and media served during tests
+/tests/fixtures/fakerepo/
+/tests/fixtures/pixel.png
+
+# Local editor / OS files
+.DS_Store
+*.swp

@@ -1,0 +1,500 @@
+# Simplified Chinese translation for F-Droid Store Web.
+# Copyright (C) 2026 F-Droid Store Web contributors
+# This file is distributed under the same license as the F-Droid Store Web project.
+msgid ""
+msgstr ""
+"Project-Id-Version: fdroid-store-web 1.0.0\n"
+"PO-Revision-Date: 2026-12-19 00:00+0000\n"
+"Last-Translator: F-Droid Store Web contributors\n"
+"Language-Team: Chinese (Simplified) <zh_CN@li.org>\n"
+"Language: zh_CN\n"
+"Language-Native: 简体中文\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "10 英寸平板截图"
+msgstr "10 英寸平板截图"
+
+msgid "7 英寸平板截图"
+msgstr "7 英寸平板截图"
+
+msgid "APK"
+msgstr "APK"
+
+msgid "APK SHA-256"
+msgstr "APK SHA-256"
+
+msgid "F-Droid 源地址"
+msgstr "F-Droid 源地址"
+
+msgid "F-Droid 源浏览器"
+msgstr "F-Droid 源浏览器"
+
+msgid "F-Droid 源浏览器 · 只读浏览任意 V2 索引 · 数据来自所填源的 index-v2.json"
+msgstr "F-Droid 源浏览器 · 只读浏览任意 V2 索引 · 数据来自所填源的 index-v2.json"
+
+msgid "index-v2.json 格式无效：缺少 packages 或 JSON 解析失败"
+msgstr "index-v2.json 格式无效：缺少 packages 或 JSON 解析失败"
+
+msgid "JSON"
+msgstr "JSON"
+
+msgid "minSdk {v}"
+msgstr "最低 SDK {v}"
+
+msgid "targetSdk {v}"
+msgstr "目标 SDK {v}"
+
+msgid "TV 截图"
+msgstr "TV 截图"
+
+msgid "TV 横幅"
+msgstr "TV 横幅"
+
+msgid "Web 基地址"
+msgstr "Web 基地址"
+
+msgid "{count} 个应用"
+msgstr "{count} 个应用"
+
+msgid "{count} 个源"
+msgid_plural "{count} 个源"
+msgstr[0] "{count} 个源"
+
+msgid "{count} 个版本"
+msgid_plural "{count} 个版本"
+msgstr[0] "{count} 个版本"
+
+msgid "“{q}”的搜索结果"
+msgstr "“{q}”的搜索结果"
+
+msgid "上一页"
+msgstr "上一页"
+
+msgid "下一页"
+msgstr "下一页"
+
+msgid "下载 APK"
+msgstr "下载 APK"
+
+msgid "不含所选抗特性"
+msgstr "不含所选抗特性"
+
+msgid "不筛选"
+msgstr "不筛选"
+
+msgid "主镜像"
+msgstr "主镜像"
+
+msgid "仅支持 http/https 源地址"
+msgstr "仅支持 http/https 源地址"
+
+msgid "仓库地址（address）"
+msgstr "仓库地址（address）"
+
+msgid "体积最大"
+msgstr "体积最大"
+
+msgid "体积最小"
+msgstr "体积最小"
+
+msgid "作者"
+msgstr "作者"
+
+msgid "作者网站"
+msgstr "作者网站"
+
+msgid "例如 https://mirrors.tuna.tsinghua.edu.cn/fdroid/repo"
+msgstr "例如 https://mirrors.tuna.tsinghua.edu.cn/fdroid/repo"
+
+msgid "信息"
+msgstr "信息"
+
+msgid "先在首页输入 F-Droid 源地址，或从下面选择最近的源，再进行搜索。"
+msgstr "先在首页输入 F-Droid 源地址，或从下面选择最近的源，再进行搜索。"
+
+msgid "全部"
+msgstr "全部"
+
+msgid "全部分类"
+msgstr "全部分类"
+
+msgid "全部应用"
+msgstr "全部应用"
+
+msgid "共 {count} 个应用"
+msgstr "共 {count} 个应用"
+
+msgid "关键词"
+msgstr "关键词"
+
+msgid "其他"
+msgstr "其他"
+
+msgid "出错了"
+msgstr "出错了"
+
+msgid "分类"
+msgstr "分类"
+
+msgid "分页"
+msgstr "分页"
+
+msgid "切换"
+msgstr "切换"
+
+msgid "刷新"
+msgstr "刷新"
+
+msgid "功能"
+msgstr "功能"
+
+msgid "包含所选"
+msgstr "包含所选"
+
+msgid "包数量（索引声明）"
+msgstr "包数量（索引声明）"
+
+msgid "参与翻译"
+msgstr "参与翻译"
+
+msgid "发布于 {date}"
+msgstr "发布于 {date}"
+
+msgid "发布渠道"
+msgstr "发布渠道"
+
+msgid "只看 JSON"
+msgstr "只看 JSON"
+
+msgid "只看没有任何抗特性的应用"
+msgstr "只看没有任何抗特性的应用"
+
+msgid "可能过期"
+msgstr "可能过期"
+
+msgid "同时包含"
+msgstr "同时包含"
+
+msgid "名称"
+msgstr "名称"
+
+msgid "名称、包名、摘要、描述…"
+msgstr "名称、包名、摘要、描述…"
+
+msgid "图标、截图、描述、权限、签名者、SDK 版本、APK 下载链接。"
+msgstr "图标、截图、描述、权限、签名者、SDK 版本、APK 下载链接。"
+
+msgid "在 Web 上查看"
+msgstr "在 Web 上查看"
+
+msgid "地址"
+msgstr "地址"
+
+msgid "复制包名"
+msgstr "复制包名"
+
+msgid "多语言"
+msgstr "多语言"
+
+msgid "宣传图"
+msgstr "宣传图"
+
+msgid "已复制"
+msgstr "已复制"
+
+msgid "已更新"
+msgstr "已更新"
+
+msgid "带抗特性"
+msgstr "带抗特性"
+
+msgid "应用不存在"
+msgstr "应用不存在"
+
+msgid "应用内翻译语言"
+msgstr "应用内翻译语言"
+
+msgid "应用官网"
+msgstr "应用官网"
+
+msgid "应用描述"
+msgstr "应用描述"
+
+msgid "应用数"
+msgstr "应用数"
+
+msgid "强制刷新重试"
+msgstr "强制刷新重试"
+
+msgid "当前处于“没有任何抗特性”模式：只显示不含任何抗特性的应用。"
+msgstr "当前处于“没有任何抗特性”模式：只显示不含任何抗特性的应用。"
+
+msgid "当前环境禁止远程抓取索引且本地无缓存"
+msgstr "当前环境禁止远程抓取索引且本地无缓存"
+
+msgid "当前语言：{lang}"
+msgstr "当前语言：{lang}"
+
+msgid "截图"
+msgstr "截图"
+
+msgid "截图 {n}"
+msgstr "截图 {n}"
+
+msgid "手机截图"
+msgstr "手机截图"
+
+msgid "手表截图"
+msgstr "手表截图"
+
+msgid "找到 {count} 个与“{q}”匹配的应用"
+msgstr "找到 {count} 个与“{q}”匹配的应用"
+
+msgid "抓取于 {date}"
+msgstr "抓取于 {date}"
+
+msgid "抓取时间"
+msgstr "抓取时间"
+
+msgid "抗特性"
+msgstr "抗特性"
+
+msgid "抗特性模式"
+msgstr "抗特性模式"
+
+msgid "捐赠"
+msgstr "捐赠"
+
+msgid "排序"
+msgstr "排序"
+
+msgid "搜索"
+msgstr "搜索"
+
+msgid "搜索 F-Droid 源内的应用"
+msgstr "搜索 F-Droid 源内的应用"
+
+msgid "搜索、分类、抗特性、许可证、排序与分页，一应俱全。"
+msgstr "搜索、分类、抗特性、许可证、排序与分页，一应俱全。"
+
+msgid "搜索中…"
+msgstr "搜索中…"
+
+msgid "搜索应用"
+msgstr "搜索应用"
+
+msgid "搜索应用…"
+msgstr "搜索应用…"
+
+msgid "支持仓库根地址、含 /repo 子路径的地址，或直接粘贴 index-v2.json 链接。"
+msgstr "支持仓库根地址、含 /repo 子路径的地址，或直接粘贴 index-v2.json 链接。"
+
+msgid "支持开发者"
+msgstr "支持开发者"
+
+msgid "收录于 {date}"
+msgstr "收录于 {date}"
+
+msgid "数据"
+msgstr "数据"
+
+msgid "更新于 {date}"
+msgstr "更新于 {date}"
+
+msgid "更新内容"
+msgstr "更新内容"
+
+msgid "更新日志"
+msgstr "更新日志"
+
+msgid "最新"
+msgstr "最新"
+
+msgid "最新版本"
+msgstr "最新版本"
+
+msgid "最近更新"
+msgstr "最近更新"
+
+msgid "最近浏览的源"
+msgstr "最近浏览的源"
+
+msgid "最近添加"
+msgstr "最近添加"
+
+msgid "服务器内部错误"
+msgstr "服务器内部错误"
+
+msgid "本次直接读取本地缓存；加 &refresh=1 可强制刷新"
+msgstr "本次直接读取本地缓存；加 &refresh=1 可强制刷新"
+
+msgid "权限与签名信息"
+msgstr "权限与签名信息"
+
+msgid "架构"
+msgstr "架构"
+
+msgid "正在加载…"
+msgstr "正在加载…"
+
+msgid "每页"
+msgstr "每页"
+
+msgid "没有匹配的应用"
+msgstr "没有匹配的应用"
+
+msgid "没有匹配的建议"
+msgstr "没有匹配的建议"
+
+msgid "浏览该源"
+msgstr "浏览该源"
+
+msgid "清除筛选"
+msgstr "清除筛选"
+
+msgid "源代码"
+msgstr "源代码"
+
+msgid "源信息与校验"
+msgstr "源信息与校验"
+
+msgid "源地址格式无效"
+msgstr "源地址格式无效"
+
+msgid "源浏览器"
+msgstr "源浏览器"
+
+msgid "点击复制"
+msgstr "点击复制"
+
+msgid "版本历史"
+msgstr "版本历史"
+
+msgid "版本号"
+msgstr "版本号"
+
+msgid "特性"
+msgstr "特性"
+
+msgid "特色图片：{name}"
+msgstr "特色图片：{name}"
+
+msgid "界面语言"
+msgstr "界面语言"
+
+msgid "界面语言可切换，并优先显示应用的本地化名称和简介。"
+msgstr "界面语言可切换，并优先显示应用的本地化名称和简介。"
+
+msgid "直接读取源的 entry.json 与 index-v2.json，校验 sha256，无需数据库。"
+msgstr "直接读取源的 entry.json 与 index-v2.json，校验 sha256，无需数据库。"
+
+msgid "相关度"
+msgstr "相关度"
+
+msgid "示例："
+msgstr "示例："
+
+msgid "第 {page} / {pages} 页"
+msgstr "第 {page} / {pages} 页"
+
+msgid "筛选"
+msgstr "筛选"
+
+msgid "签名者 SHA-256"
+msgstr "签名者 SHA-256"
+
+msgid "索引 SHA-256"
+msgstr "索引 SHA-256"
+
+msgid "索引体积"
+msgstr "索引体积"
+
+msgid "索引地址"
+msgstr "索引地址"
+
+msgid "索引时间"
+msgstr "索引时间"
+
+msgid "索引校验失败：index-v2.json 的 sha256 与 entry.json 不一致"
+msgstr "索引校验失败：index-v2.json 的 sha256 与 entry.json 不一致"
+
+msgid "索引版本（时间戳，毫秒）"
+msgstr "索引版本（时间戳，毫秒）"
+
+msgid "缓存"
+msgstr "缓存"
+
+msgid "缺少包名"
+msgstr "缺少包名"
+
+msgid "缺少源地址"
+msgstr "缺少源地址"
+
+msgid "翻译由 Weblate 社区维护，语言文件位于 locales/"
+msgstr "翻译由 Weblate 社区维护，语言文件位于 locales/"
+
+msgid "视频"
+msgstr "视频"
+
+msgid "许可证"
+msgstr "许可证"
+
+msgid "试试更换关键词、清除筛选条件，或确认该源是否包含应用。"
+msgstr "试试更换关键词、清除筛选条件，或确认该源是否包含应用。"
+
+msgid "该应用没有提供描述。"
+msgstr "该应用没有提供描述。"
+
+msgid "详情信息"
+msgstr "详情信息"
+
+msgid "跳到主要内容"
+msgstr "跳到主要内容"
+
+msgid "输入任意 F-Droid 源地址，浏览源信息、包列表与应用详情"
+msgstr "输入任意 F-Droid 源地址，浏览源信息、包列表与应用详情"
+
+msgid "输入任意 F-Droid 源地址，自动解析 index-v2.json，浏览源信息、全部应用与详情。"
+msgstr "输入任意 F-Droid 源地址，自动解析 index-v2.json，浏览源信息、全部应用与详情。"
+
+msgid "输入地址"
+msgstr "输入地址"
+
+msgid "返回首页"
+msgstr "返回首页"
+
+msgid "远程刷新失败，显示的是旧缓存"
+msgstr "远程刷新失败，显示的是旧缓存"
+
+msgid "退出该模式"
+msgstr "退出该模式"
+
+msgid "重新从源下载索引并校验 sha256"
+msgstr "重新从源下载索引并校验 sha256"
+
+msgid "重置"
+msgstr "重置"
+
+msgid "链接"
+msgstr "链接"
+
+msgid "镜像"
+msgstr "镜像"
+
+msgid "问题追踪"
+msgstr "问题追踪"
+
+msgid "面包屑导航"
+msgstr "面包屑导航"
+
+msgid "页面不存在"
+msgstr "页面不存在"
+
+msgid "首选签名者"
+msgstr "首选签名者"
+
+msgid "首页"
+msgstr "首页"

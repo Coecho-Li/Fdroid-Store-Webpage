@@ -1,0 +1,667 @@
+# F-Droid Store Web translation template.
+# Copyright (C) 2026 F-Droid Store Web contributors
+# This file is distributed under the same license as the F-Droid Store Web project.
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: fdroid-store-web 1.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/\n"
+"POT-Creation-Date: 2026-12-19 00:00+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: fdroid-web bin/build-pot.py\n"
+
+#: src/Controller/PageController.php:283
+msgid "10 英寸平板截图"
+msgstr ""
+
+#: src/Controller/PageController.php:282
+msgid "7 英寸平板截图"
+msgstr ""
+
+#: templates/app.php:153
+msgid "APK"
+msgstr ""
+
+#: templates/app.php:92
+msgid "APK SHA-256"
+msgstr ""
+
+#: templates/home.php:20 templates/search_landing.php:16
+msgid "F-Droid 源地址"
+msgstr ""
+
+#: src/Controller/BaseController.php:51 src/Controller/PageController.php:22 templates/home.php:16 templates/layout.php:19 templates/layout.php:35
+msgid "F-Droid 源浏览器"
+msgstr ""
+
+#: templates/layout.php:78
+msgid "F-Droid 源浏览器 · 只读浏览任意 V2 索引 · 数据来自所填源的 index-v2.json"
+msgstr ""
+
+#: src/Http/Router.php:134
+msgid "index-v2.json 格式无效：缺少 packages 或 JSON 解析失败"
+msgstr ""
+
+#: templates/repo.php:79
+msgid "JSON"
+msgstr ""
+
+#: templates/app.php:159
+msgid "minSdk {v}"
+msgstr ""
+
+#: templates/app.php:160
+msgid "targetSdk {v}"
+msgstr ""
+
+#: src/Controller/PageController.php:284
+msgid "TV 截图"
+msgstr ""
+
+#: templates/app.php:272
+msgid "TV 横幅"
+msgstr ""
+
+#: templates/repo.php:98
+msgid "Web 基地址"
+msgstr ""
+
+#: templates/home.php:51
+msgid "{count} 个应用"
+msgstr ""
+
+#: templates/home.php:40
+msgid "{count} 个源"
+msgid_plural "{count} 个源"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/app.php:138
+msgid "{count} 个版本"
+msgid_plural "{count} 个版本"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Controller/PageController.php:56
+msgid "“{q}”的搜索结果"
+msgstr ""
+
+#: templates/partials/pagination.php:20 templates/partials/pagination.php:22
+msgid "上一页"
+msgstr ""
+
+#: templates/partials/pagination.php:34 templates/partials/pagination.php:36
+msgid "下一页"
+msgstr ""
+
+#: templates/app.php:89
+msgid "下载 APK"
+msgstr ""
+
+#: templates/repo.php:152
+msgid "不含所选抗特性"
+msgstr ""
+
+#: templates/repo.php:140
+msgid "不筛选"
+msgstr ""
+
+#: templates/repo.php:109
+msgid "主镜像"
+msgstr ""
+
+#: src/Http/Router.php:128
+msgid "仅支持 http/https 源地址"
+msgstr ""
+
+#: templates/repo.php:97
+msgid "仓库地址（address）"
+msgstr ""
+
+#: src/Controller/PageController.php:77
+msgid "体积最大"
+msgstr ""
+
+#: src/Controller/PageController.php:78
+msgid "体积最小"
+msgstr ""
+
+#: templates/app.php:219
+msgid "作者"
+msgstr ""
+
+#: templates/app.php:222
+msgid "作者网站"
+msgstr ""
+
+#: templates/home.php:23
+msgid "例如 https://mirrors.tuna.tsinghua.edu.cn/fdroid/repo"
+msgstr ""
+
+#: templates/app.php:216
+msgid "信息"
+msgstr ""
+
+#: templates/search_landing.php:13
+msgid "先在首页输入 F-Droid 源地址，或从下面选择最近的源，再进行搜索。"
+msgstr ""
+
+#: templates/repo.php:158
+msgid "全部"
+msgstr ""
+
+#: templates/repo.php:131
+msgid "全部分类"
+msgstr ""
+
+#: templates/home.php:68
+msgid "全部应用"
+msgstr ""
+
+#: templates/repo.php:202
+msgid "共 {count} 个应用"
+msgstr ""
+
+#: templates/repo.php:125
+msgid "关键词"
+msgstr ""
+
+#: templates/repo.php:162
+msgid "其他"
+msgstr ""
+
+#: src/Http/Router.php:162
+msgid "出错了"
+msgstr ""
+
+#: templates/repo.php:129 templates/repo.php:84
+msgid "分类"
+msgstr ""
+
+#: templates/partials/pagination.php:18
+msgid "分页"
+msgstr ""
+
+#: templates/layout.php:68
+msgid "切换"
+msgstr ""
+
+#: templates/repo.php:78
+msgid "刷新"
+msgstr ""
+
+#: templates/home.php:62
+msgid "功能"
+msgstr ""
+
+#: templates/repo.php:150
+msgid "包含所选"
+msgstr ""
+
+#: templates/repo.php:99
+msgid "包数量（索引声明）"
+msgstr ""
+
+#: src/Controller/PageController.php:388
+msgid "参与翻译"
+msgstr ""
+
+#: templates/app.php:158
+msgid "发布于 {date}"
+msgstr ""
+
+#: templates/repo.php:101
+msgid "发布渠道"
+msgstr ""
+
+#: templates/home.php:64
+msgid "只看 JSON"
+msgstr ""
+
+#: templates/repo.php:192
+msgid "只看没有任何抗特性的应用"
+msgstr ""
+
+#: templates/repo.php:64
+msgid "可能过期"
+msgstr ""
+
+#: templates/repo.php:151
+msgid "同时包含"
+msgstr ""
+
+#: src/Controller/PageController.php:73
+msgid "名称"
+msgstr ""
+
+#: templates/repo.php:126
+msgid "名称、包名、摘要、描述…"
+msgstr ""
+
+#: templates/home.php:73
+msgid "图标、截图、描述、权限、签名者、SDK 版本、APK 下载链接。"
+msgstr ""
+
+#: templates/app.php:95
+msgid "在 Web 上查看"
+msgstr ""
+
+#: templates/repo.php:70
+msgid "地址"
+msgstr ""
+
+#: templates/app.php:60
+msgid "复制包名"
+msgstr ""
+
+#: templates/home.php:76
+msgid "多语言"
+msgstr ""
+
+#: templates/app.php:271 templates/app.php:272
+msgid "宣传图"
+msgstr ""
+
+#: templates/layout.php:30
+msgid "已复制"
+msgstr ""
+
+#: templates/repo.php:61
+msgid "已更新"
+msgstr ""
+
+#: templates/repo.php:85
+msgid "带抗特性"
+msgstr ""
+
+#: src/Http/Router.php:131
+msgid "应用不存在"
+msgstr ""
+
+#: templates/app.php:228
+msgid "应用内翻译语言"
+msgstr ""
+
+#: src/Controller/PageController.php:389
+msgid "应用官网"
+msgstr ""
+
+#: templates/app.php:111
+msgid "应用描述"
+msgstr ""
+
+#: templates/repo.php:83
+msgid "应用数"
+msgstr ""
+
+#: templates/error.php:23
+msgid "强制刷新重试"
+msgstr ""
+
+#: templates/repo.php:189
+msgid "当前处于“没有任何抗特性”模式：只显示不含任何抗特性的应用。"
+msgstr ""
+
+#: src/Http/Router.php:132
+msgid "当前环境禁止远程抓取索引且本地无缓存"
+msgstr ""
+
+#: templates/app.php:56
+msgid "当前语言：{lang}"
+msgstr ""
+
+#: templates/app.php:121
+msgid "截图"
+msgstr ""
+
+#: templates/app.php:128
+msgid "截图 {n}"
+msgstr ""
+
+#: src/Controller/PageController.php:281 templates/app.php:20
+msgid "手机截图"
+msgstr ""
+
+#: src/Controller/PageController.php:285
+msgid "手表截图"
+msgstr ""
+
+#: templates/repo.php:200
+msgid "找到 {count} 个与“{q}”匹配的应用"
+msgstr ""
+
+#: templates/home.php:53
+msgid "抓取于 {date}"
+msgstr ""
+
+#: templates/repo.php:76
+msgid "抓取时间"
+msgstr ""
+
+#: templates/app.php:203 templates/partials/app_card.php:47 templates/repo.php:138
+msgid "抗特性"
+msgstr ""
+
+#: templates/repo.php:148
+msgid "抗特性模式"
+msgstr ""
+
+#: templates/app.php:252
+msgid "捐赠"
+msgstr ""
+
+#: templates/repo.php:166
+msgid "排序"
+msgstr ""
+
+#: src/Controller/PageController.php:122 templates/search_landing.php:12 templates/search_landing.php:19
+msgid "搜索"
+msgstr ""
+
+#: src/Controller/PageController.php:137
+msgid "搜索 F-Droid 源内的应用"
+msgstr ""
+
+#: templates/home.php:69
+msgid "搜索、分类、抗特性、许可证、排序与分页，一应俱全。"
+msgstr ""
+
+#: templates/layout.php:29
+msgid "搜索中…"
+msgstr ""
+
+#: templates/layout.php:44
+msgid "搜索应用"
+msgstr ""
+
+#: templates/layout.php:48
+msgid "搜索应用…"
+msgstr ""
+
+#: templates/home.php:27
+msgid "支持仓库根地址、含 /repo 子路径的地址，或直接粘贴 index-v2.json 链接。"
+msgstr ""
+
+#: templates/app.php:249
+msgid "支持开发者"
+msgstr ""
+
+#: templates/app.php:79
+msgid "收录于 {date}"
+msgstr ""
+
+#: templates/app.php:285
+msgid "数据"
+msgstr ""
+
+#: templates/app.php:76
+msgid "更新于 {date}"
+msgstr ""
+
+#: templates/app.php:166
+msgid "更新内容"
+msgstr ""
+
+#: src/Controller/PageController.php:387
+msgid "更新日志"
+msgstr ""
+
+#: templates/app.php:147
+msgid "最新"
+msgstr ""
+
+#: templates/partials/app_card.php:35
+msgid "最新版本"
+msgstr ""
+
+#: src/Controller/PageController.php:74 templates/app.php:76 templates/partials/app_card.php:41
+msgid "最近更新"
+msgstr ""
+
+#: templates/error.php:29 templates/home.php:39 templates/search_landing.php:25
+msgid "最近浏览的源"
+msgstr ""
+
+#: src/Controller/PageController.php:75
+msgid "最近添加"
+msgstr ""
+
+#: src/Http/Router.php:135
+msgid "服务器内部错误"
+msgstr ""
+
+#: templates/repo.php:59
+msgid "本次直接读取本地缓存；加 &refresh=1 可强制刷新"
+msgstr ""
+
+#: templates/app.php:171
+msgid "权限与签名信息"
+msgstr ""
+
+#: templates/app.php:161
+msgid "架构"
+msgstr ""
+
+#: templates/layout.php:28
+msgid "正在加载…"
+msgstr ""
+
+#: templates/repo.php:174
+msgid "每页"
+msgstr ""
+
+#: templates/repo.php:210
+msgid "没有匹配的应用"
+msgstr ""
+
+#: templates/layout.php:27
+msgid "没有匹配的建议"
+msgstr ""
+
+#: templates/home.php:25
+msgid "浏览该源"
+msgstr ""
+
+#: templates/repo.php:212
+msgid "清除筛选"
+msgstr ""
+
+#: src/Controller/PageController.php:385
+msgid "源代码"
+msgstr ""
+
+#: templates/repo.php:91
+msgid "源信息与校验"
+msgstr ""
+
+#: src/Http/Router.php:127
+msgid "源地址格式无效"
+msgstr ""
+
+#: templates/layout.php:39
+msgid "源浏览器"
+msgstr ""
+
+#: templates/repo.php:108
+msgid "点击复制"
+msgstr ""
+
+#: templates/app.php:138
+msgid "版本历史"
+msgstr ""
+
+#: src/Controller/PageController.php:76
+msgid "版本号"
+msgstr ""
+
+#: templates/app.php:189
+msgid "特性"
+msgstr ""
+
+#: templates/app.php:104
+msgid "特色图片：{name}"
+msgstr ""
+
+#: templates/layout.php:61
+msgid "界面语言"
+msgstr ""
+
+#: templates/home.php:77
+msgid "界面语言可切换，并优先显示应用的本地化名称和简介。"
+msgstr ""
+
+#: templates/home.php:65
+msgid "直接读取源的 entry.json 与 index-v2.json，校验 sha256，无需数据库。"
+msgstr ""
+
+#: src/Controller/PageController.php:72
+msgid "相关度"
+msgstr ""
+
+#: templates/home.php:31
+msgid "示例："
+msgstr ""
+
+#: templates/repo.php:205
+msgid "第 {page} / {pages} 页"
+msgstr ""
+
+#: templates/repo.php:182
+msgid "筛选"
+msgstr ""
+
+#: templates/app.php:175
+msgid "签名者 SHA-256"
+msgstr ""
+
+#: templates/repo.php:96
+msgid "索引 SHA-256"
+msgstr ""
+
+#: templates/repo.php:86
+msgid "索引体积"
+msgstr ""
+
+#: templates/repo.php:95
+msgid "索引地址"
+msgstr ""
+
+#: templates/repo.php:73
+msgid "索引时间"
+msgstr ""
+
+#: src/Http/Router.php:133
+msgid "索引校验失败：index-v2.json 的 sha256 与 entry.json 不一致"
+msgstr ""
+
+#: templates/repo.php:100
+msgid "索引版本（时间戳，毫秒）"
+msgstr ""
+
+#: templates/repo.php:59
+msgid "缓存"
+msgstr ""
+
+#: src/Http/Router.php:130
+msgid "缺少包名"
+msgstr ""
+
+#: src/Http/Router.php:129
+msgid "缺少源地址"
+msgstr ""
+
+#: templates/layout.php:79
+msgid "翻译由 Weblate 社区维护，语言文件位于 locales/"
+msgstr ""
+
+#: templates/app.php:264
+msgid "视频"
+msgstr ""
+
+#: templates/app.php:225 templates/app.php:73 templates/repo.php:156
+msgid "许可证"
+msgstr ""
+
+#: templates/repo.php:211
+msgid "试试更换关键词、清除筛选条件，或确认该源是否包含应用。"
+msgstr ""
+
+#: templates/app.php:115
+msgid "该应用没有提供描述。"
+msgstr ""
+
+#: templates/home.php:72
+msgid "详情信息"
+msgstr ""
+
+#: templates/layout.php:32
+msgid "跳到主要内容"
+msgstr ""
+
+#: templates/layout.php:21
+msgid "输入任意 F-Droid 源地址，浏览源信息、包列表与应用详情"
+msgstr ""
+
+#: templates/home.php:17
+msgid "输入任意 F-Droid 源地址，自动解析 index-v2.json，浏览源信息、全部应用与详情。"
+msgstr ""
+
+#: templates/repo.php:94
+msgid "输入地址"
+msgstr ""
+
+#: templates/error.php:21
+msgid "返回首页"
+msgstr ""
+
+#: templates/repo.php:64
+msgid "远程刷新失败，显示的是旧缓存"
+msgstr ""
+
+#: templates/repo.php:190
+msgid "退出该模式"
+msgstr ""
+
+#: templates/repo.php:78
+msgid "重新从源下载索引并校验 sha256"
+msgstr ""
+
+#: templates/repo.php:183
+msgid "重置"
+msgstr ""
+
+#: templates/app.php:235
+msgid "链接"
+msgstr ""
+
+#: templates/repo.php:104
+msgid "镜像"
+msgstr ""
+
+#: src/Controller/PageController.php:386
+msgid "问题追踪"
+msgstr ""
+
+#: templates/app.php:38
+msgid "面包屑导航"
+msgstr ""
+
+#: src/Http/Router.php:126 src/Http/Router.php:162
+msgid "页面不存在"
+msgstr ""
+
+#: templates/app.php:178
+msgid "首选签名者"
+msgstr ""
+
+#: templates/app.php:39
+msgid "首页"
+msgstr ""
+
