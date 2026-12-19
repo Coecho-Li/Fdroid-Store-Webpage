@@ -63,13 +63,6 @@ $assetVer = '1.2.0';
 <a class="skip-link" href="#main"><?= $e($t('跳到主要内容')) ?></a>
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="<?= $e($sourceBase) ?>" title="<?= $e($t('F-Droid 源浏览器')) ?>">
-      <img src="<?= $e($p) ?>/assets/img/logo.svg" alt="" width="32" height="32">
-      <span class="brand-text">
-        <strong>F-Droid</strong>
-        <small><?= $e($t('源浏览器')) ?></small>
-      </span>
-    </a>
     <div class="repo-topbar" data-sync-state="<?= $e($syncState) ?>">
       <span class="repo-topbar-icon" aria-hidden="true">
         <?php if ($headerRepoIcon !== ''): ?>
