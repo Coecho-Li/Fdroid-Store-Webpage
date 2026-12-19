@@ -74,26 +74,43 @@ php -S 127.0.0.1:8080 -t public public/index.php
 > F-Droid 镜像源自身可能使用的 `/repo/` 路径冲突；抓取索引时仍会自动探测源地址下的
 > `/repo/`、`/fdroid/repo/` 等常见子路径。
 
-### 生产部署示例（nginx + php-fpm）
+### nginx + PHP 8.5 FPM 部署
 
-```nginx
-server {
-    listen 80;
-    server_name fdroid.example.org;
-    root /path/to/Fdroid-Store-Webpage/public;
-    index index.php;
+仓库内提供了可直接使用的配置模板：
 
-    location / {
-        try_files $uri /index.php?$query_string;
-    }
+- `deploy/nginx-fdroid-web.conf`（默认监听 `8081`，使用
+  `unix:/run/php/php8.5-fpm.sock`）
+- `deploy/php-fpm-99-fdroid-web.ini`（把 `memory_limit` 调到 `1G`，
+  `max_execution_time` 调到 `120`；默认 128M 不够解析完整 78MB 索引）
 
-    location ~ \.php$ {
-        include fastcgi_params;
-        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
-        fastcgi_pass unix:/run/php/php8.5-fpm.sock;
-    }
-}
+部署步骤（当前环境已安装 nginx 与 php8.5-fpm，但需要 root 权限写入系统配置）：
+
+```bash
+cd /home/coecho/Projects/Fdroid-Store-Webpage
+
+# 1) nginx 站点
+sudo cp deploy/nginx-fdroid-web.conf /etc/nginx/sites-available/fdroid-store-web
+sudo ln -sf /etc/nginx/sites-available/fdroid-store-web /etc/nginx/sites-enabled/fdroid-store-web
+sudo nginx -t && sudo systemctl reload nginx
+
+# 2) PHP 8.5 FPM 内存/超时
+sudo cp deploy/php-fpm-99-fdroid-web.ini /etc/php/8.5/fpm/conf.d/99-fdroid-web.ini
+sudo systemctl restart php8.5-fpm
+
+# 3) 权限：www-data 需要能读项目、能写 storage/
+#    注意 /home/coecho 当前是 700，www-data 无法遍历；二选一：
+#    A. 允许 www-data 进入 home（最简单）
+sudo chmod o+x /home/coecho
+sudo chown -R coecho:www-data /home/coecho/Projects/Fdroid-Store-Webpage/storage
+sudo chmod -R g+rwX /home/coecho/Projects/Fdroid-Store-Webpage/storage
+#    B. 或者复制到 /var/www/Fdroid-Store-Webpage 并把 nginx 的 root 改到该目录，
+#       再 chown/chmod storage 给 www-data。
 ```
+
+完成后访问 `http://<服务器地址>:8081/`。如果 80/443 可用，把配置里的 `listen`
+改为 `80`（或加 SSL server 块）即可。静态资源由 nginx 直接返回，所有动态请求经
+`public/index.php` 交给 PHP-FPM；`/repo` 不注册应用路由，不会与镜像的 `/repo/`
+路径冲突。
 
 需要写权限的目录只有 `storage/`（索引缓存、`repo.json`、`packages.idx.json`、
 媒体缓存与编译后的 `.mo`）。无需启动 MySQL、Redis 或容器。
