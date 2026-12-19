@@ -50,7 +50,29 @@ final class App
             (int) $config->get('max_index_bytes'),
             (bool) $config->get('allow_remote_fetch', true),
         );
-        $this->media = new MediaCache($this->dataDir . '/media', max(5, min(30, (int) $config->get('http_timeout', 20))), (bool) $config->get('allow_remote_fetch', true), 8 * 1024 * 1024, (string) $config->get('user_agent'));
+        // 媒体代理只允许抓取已配置源的域名，独立于网页端索引抓取开关
+        $this->media = new MediaCache(
+            $this->dataDir . '/media',
+            max(5, min(30, (int) $config->get('http_timeout', 20))),
+            true,
+            8 * 1024 * 1024,
+            (string) $config->get('user_agent'),
+            $this->mediaAllowedHosts(),
+        );
+    }
+
+    /** @return list<string> 已配置源 URL 的 host[:port] 列表 */
+    private function mediaAllowedHosts(): array
+    {
+        $hosts = [];
+        foreach ($this->repos as $repo) {
+            $parts = parse_url($repo['url']);
+            if (is_array($parts) && !empty($parts['host'])) {
+                $host = strtolower((string) $parts['host']);
+                $hosts[] = $host . (isset($parts['port']) ? ':' . (int) $parts['port'] : '');
+            }
+        }
+        return array_values(array_unique($hosts));
     }
 
     public static function boot(?Config $config = null, ?string $rootDir = null): self

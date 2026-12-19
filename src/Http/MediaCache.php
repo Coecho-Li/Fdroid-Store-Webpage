@@ -19,6 +19,8 @@ final class MediaCache
         private bool $allowRemote = true,
         private int $maxBytes = 8 * 1024 * 1024,
         private ?string $userAgent = null,
+        /** @var list<string> 允许代理抓取的 host[:port] 白名单；空数组表示不限制 */
+        private array $allowedHosts = [],
     ) {}
 
     /**
@@ -31,6 +33,17 @@ final class MediaCache
         $url = trim($url);
         if ($url === '' || !preg_match('#^https?://#i', $url)) {
             return null;
+        }
+        if ($this->allowedHosts !== []) {
+            $parts = parse_url($url);
+            $host = is_array($parts) ? strtolower((string) ($parts['host'] ?? '')) : '';
+            if ($host === '') {
+                return null;
+            }
+            $hostPort = $host . (isset($parts['port']) ? ':' . (int) $parts['port'] : '');
+            if (!in_array($hostPort, $this->allowedHosts, true)) {
+                return null;
+            }
         }
         $key = hash('sha256', $url);
         $path = $this->cacheDir . '/' . substr($key, 0, 2) . '/' . $key;
