@@ -17,7 +17,7 @@ ob_start();
 </section>
 <section class="panel empty">
   <h2><?= $e($t('需要先在配置文件中添加源地址')) ?></h2>
-  <p class="muted"><?= $e($t('请在 config/config.php 的 repos 中添加至少一个源地址，然后刷新页面。')) ?></p>
+  <p class="muted"><?= $e($t('请在 config/repos.csv 中添加至少一个源地址，然后刷新页面。')) ?></p>
 </section>
 <?php
 $main = ob_get_clean();

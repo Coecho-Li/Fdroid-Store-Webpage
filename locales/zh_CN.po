@@ -426,8 +426,8 @@ msgstr "试试更换关键词、清除筛选条件，或确认该源是否包含
 msgid "该应用没有提供描述。"
 msgstr "该应用没有提供描述。"
 
-msgid "请在 config/config.php 的 repos 中添加至少一个源地址，然后刷新页面。"
-msgstr "请在 config/config.php 的 repos 中添加至少一个源地址，然后刷新页面。"
+msgid "请在 config/repos.csv 中添加至少一个源地址，然后刷新页面。"
+msgstr "请在 config/repos.csv 中添加至少一个源地址，然后刷新页面。"
 
 msgid "跳到主要内容"
 msgstr "跳到主要内容"

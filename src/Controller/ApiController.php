@@ -53,7 +53,7 @@ final class ApiController extends BaseController
         }
         $repo = $this->app->findRepo($this->repoIdentifier());
         if ($repo === null) {
-            throw AppException::badRequest('未配置的源地址', '请从 config/config.php 的 repos 中选择已配置的源');
+            throw AppException::badRequest('未配置的源地址', '请从 config/repos.csv 中选择已配置的源');
         }
         $raw = $repo['url'];
         $base = $raw;

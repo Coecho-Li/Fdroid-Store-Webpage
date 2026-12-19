@@ -34,7 +34,7 @@ use FdroidWeb\Repo\RepoFetcher;
 $args = array_slice($argv, 1);
 if ($args !== [] && in_array($args[0], ['-h', '--help'], true)) {
     fwrite(STDOUT, "用法: php bin/update.php [源ID ...]\n");
-    fwrite(STDOUT, "不带参数时更新 config/config.php 中配置的全部源。\n");
+    fwrite(STDOUT, "不带参数时更新 config/repos.csv 中配置的全部源。\n");
     exit(0);
 }
 

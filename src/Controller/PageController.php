@@ -162,9 +162,9 @@ final class PageController extends BaseController
         $repo = $this->app->findRepo($this->repoIdentifier(isset($m['repo']) ? (string) $m['repo'] : null));
         if ($repo === null) {
             if ($this->app->repos() === []) {
-                throw new AppException('未配置 F-Droid 源', 503, '请在 config/config.php 的 repos 中添加至少一个源地址');
+                throw new AppException('未配置 F-Droid 源', 503, '请在 config/repos.csv 中添加至少一个源地址');
             }
-            throw AppException::badRequest('未配置的源地址', '请从 config/config.php 的 repos 中选择已配置的源');
+            throw AppException::badRequest('未配置的源地址', '请从 config/repos.csv 中选择已配置的源');
         }
         $link = $this->fdroidReposLink($repo);
         if ($link === '') {

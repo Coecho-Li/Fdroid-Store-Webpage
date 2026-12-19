@@ -13,7 +13,7 @@ ob_start();
   <p class="lead"><?= $e($t('尚未配置 F-Droid 源')) ?></p>
 </section>
 <section class="panel empty">
-  <p class="muted"><?= $e($t('请在 config/config.php 的 repos 中添加至少一个源地址，然后刷新页面。')) ?></p>
+  <p class="muted"><?= $e($t('请在 config/repos.csv 中添加至少一个源地址，然后刷新页面。')) ?></p>
 </section>
 <?php
 $main = ob_get_clean();

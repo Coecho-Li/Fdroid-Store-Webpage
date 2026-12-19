@@ -75,7 +75,7 @@ php -S 127.0.0.1:8080 -t public public/index.php
    `/source/<源 ID>` 与 `/source/<源 ID>/app/<包名>`；多源时顶栏提供下拉菜单切换，
    只有一个源时自动隐藏。旧的 `/source?repo=<ID>`、`/source/app?id=<包名>` 仍兼容。
 
-配置 `fingerprint`（F-Droid 源签名证书 SHA-256）后，源页面与 `/import/<源 ID>` 会生成带指纹的
+在 `config/repos.csv` 配置 `fingerprint`（F-Droid 源签名证书 SHA-256）后，源页面与 `/import/<源 ID>` 会生成带指纹的
 `fdroidrepos://` 快速导入链接；页面上同时提供“快速导入到 F-Droid”和复制导入链接按钮。
 
 源索引更新统一由命令行脚本 `bin/update.php` 完成（网页端不提供刷新，默认也不联网抓取）：

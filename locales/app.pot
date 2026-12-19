@@ -568,7 +568,7 @@ msgid "该应用没有提供描述。"
 msgstr ""
 
 #: templates/home.php:20 templates/search_landing.php:16
-msgid "请在 config/config.php 的 repos 中添加至少一个源地址，然后刷新页面。"
+msgid "请在 config/repos.csv 中添加至少一个源地址，然后刷新页面。"
 msgstr ""
 
 #: templates/layout.php:63
